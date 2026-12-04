@@ -1,6 +1,6 @@
 import {MAIN,SUB} from './builder-engine.mjs';
 import {CLAN_NAMES,COMBAT_STATS,fetchCharacterSheet,parseCSV,parseCore,resolveCharacter,normalizeName,matchNamed} from './character-sheet-model.mjs';
-import {resolveCardView,compactAbilityCard} from './character-viewer-cards.mjs';
+import {resolveCardView,compactAbilityCard,groupOwnedAbilities} from './character-viewer-cards.mjs';
 
 const root=document.querySelector('.character-viewer-page');
 const $=id=>document.getElementById(id);
@@ -99,13 +99,13 @@ async function loadRule({el,card,version}){
 function renderDeck(){
   observer?.disconnect();renderVersion++;ruleQueue=[];
   const version=renderVersion,query=normalizeName(filterText),words=query.split(' ').filter(Boolean);
-  const cards=resolved.cards.filter(c=>(!filterSource||c.sources.some(s=>s.kind===filterSource||s.kind+':'+s.id===filterSource))&&words.every(w=>normalizeName(c.record.name+' '+(c.record.body||'')+' '+(c.record.keywords||'')).includes(w))).sort((a,b)=>{
-    const rank=c=>!query?0:normalizeName(c.record.name)===query?0:normalizeName(c.record.name).includes(query)?1:2;
-    return rank(a)-rank(b)||a.record.name.localeCompare(b.record.name);
-  });
-  $('viewer-ability-count').textContent=`${cards.length} of ${resolved.cards.length} owned abilities & breakthroughs · Class unlocks at levels 1, 2, 4, 6 and 8. Shared grants appear once.`;
+  const matches=resolved.cards.filter(c=>(!filterSource||c.sources.some(s=>s.kind===filterSource||s.kind+':'+s.id===filterSource))&&words.every(w=>normalizeName(c.record.name+' '+(c.record.body||'')+' '+(c.record.keywords||'')).includes(w)));
+  const groups=groupOwnedAbilities(matches,resolved.classes,filterSource),cards=groups.flatMap(g=>g.cards);
+  $('viewer-ability-count').textContent=`${cards.length} of ${resolved.cards.length} owned abilities & breakthroughs · Classes follow sheet order; abilities follow unlock level. Shared grants appear once, with all sources shown.`;
   const deck=$('viewer-ability-deck'),view=resolveCardView(cardView,smallScreen.matches);deck.dataset.view=view;
-  deck.innerHTML=cards.map((c,i)=>{
+  let cardIndex=0;
+  deck.innerHTML=groups.map(group=>`<section class="viewer-ability-group"><header class="viewer-ability-group-heading"><h3>${group.classRecord?previewLink(group.classRecord.record):esc(group.label)}</h3>${group.classRecord?`<span>Class level ${group.classRecord.level}</span>`:''}</header><div class="viewer-ability-group-cards">${group.cards.map(c=>{
+    const i=cardIndex++;
     const sources=`<div class="viewer-sources"><span>From</span>${c.sources.map(s=>`<a href="${esc(s.url)}">${esc(s.name)}${s.level?' · L'+s.level:''}</a>`).join('')}</div>`;
     let content;
     if(view==='compact'){
@@ -113,7 +113,7 @@ function renderDeck(){
       content=compactAbilityCard(c,preview.content.querySelector('.ability-costs')?.outerHTML||'')+sources;
     }else content=sources+`<div class="viewer-rule-loading" aria-busy="true"><h3>${previewLink(c.record)}</h3><p>Loading full rules…</p></div>`;
     return `<section class="viewer-owned-ability${c.kind==='breakthrough'?' is-breakthrough':''}" data-rule-index="${i}">${content}</section>`;
-  }).join('')||'<p>No matching owned abilities. Review the import or clear the filters.</p>';
+  }).join('')}</div></section>`).join('')||'<p>No matching owned abilities. Review the import or clear the filters.</p>';
   if(view==='compact')return;
   if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);queueRule(entry.target.querySelector('.viewer-rule-loading'),cards[Number(entry.target.dataset.ruleIndex)],version);}},{rootMargin:'500px'});
   deck.querySelectorAll('[data-rule-index]').forEach(el=>{if(observer)observer.observe(el);else queueRule(el.querySelector('.viewer-rule-loading'),cards[Number(el.dataset.ruleIndex)],version);});

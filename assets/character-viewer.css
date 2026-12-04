@@ -52,7 +52,12 @@
 .viewer-review footer { display: flex; justify-content: end; margin-top: 18px; }
 .viewer-ability-tools { padding: 16px; background: #e9eeed; display: grid; grid-template-columns: minmax(0,1fr) minmax(150px,.55fr) minmax(160px,.55fr); gap: 12px; align-items: start; margin: 14px 0; border: 1px solid var(--line); }
 .viewer-ability-count { font: 500 14px/1.5 var(--font-ui, sans-serif); }
-.viewer-ability-deck { display: grid; gap: 18px; }
+.viewer-ability-deck { display: grid; gap: 24px; }
+.viewer-ability-group { min-width: 0; }
+.viewer-ability-group-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+.character-viewer-page .viewer-ability-group-heading h3 { margin: 0; font: 750 20px/1.4 var(--font-heading); }
+.viewer-ability-group-heading>span { font: 500 13px/1.5 var(--font-heading); color: #555; }
+.viewer-ability-group-cards { display: grid; gap: 18px; }
 .viewer-owned-ability { min-width: 0; border: 1px solid var(--line); background: var(--paper-2); }
 .viewer-owned-ability .viewer-sources { padding: 9px 14px; margin: 0; background: #eaf0f2; font: 500 13px/1.5 var(--font-ui, sans-serif); align-items: center; }
 .viewer-sources a { color: #204856; border: 1px solid #c0d1d6; border-radius: 20px; padding: 2px 8px; text-decoration: none; background: #fff; }
@@ -61,7 +66,7 @@
 .viewer-rule-loading { min-height: 110px; padding: 18px; }
 .viewer-rule-loading h3 { font-size: 22px; }
 .viewer-owned-ability[hidden] { display: none; }
-.viewer-ability-deck[data-view="compact"] { gap: 7px; }
+.viewer-ability-deck[data-view="compact"] .viewer-ability-group-cards { gap: 7px; }
 .viewer-compact-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 15px; border-left: 4px solid #377a9b; text-decoration: none; }
 .viewer-compact-link:hover, .viewer-compact-link:focus-visible { background: #eaf2f5; }
 .character-viewer-page .viewer-compact-link h3 { margin: 0; min-width: 0; font: 750 17px/1.35 var(--font-heading); overflow-wrap: anywhere; }
