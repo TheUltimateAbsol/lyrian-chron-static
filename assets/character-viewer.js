@@ -1,11 +1,14 @@
 import {MAIN,SUB} from './builder-engine.mjs';
 import {CLAN_NAMES,COMBAT_STATS,fetchCharacterSheet,parseCSV,parseCore,resolveCharacter,normalizeName,matchNamed} from './character-sheet-model.mjs';
+import {resolveCardView,compactAbilityCard} from './character-viewer-cards.mjs';
 
 const root=document.querySelector('.character-viewer-page');
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STORAGE='lyrian-character-viewer-v1';
 let data,characters=[],selected='',resolved,filterText='',filterSource='',busy=false;
+let cardView='auto';
+const smallScreen=matchMedia('(max-width: 600px)');
 const ruleRequests=new Map();
 let observer,renderVersion=0;
 const status=message=>{$('viewer-status').textContent=message;};
@@ -14,7 +17,7 @@ const previewLink=(record,label=record.name)=>`<a href="${esc(record.url)}"${rec
 const options=(items,chosen='',empty='Choose…')=>`<option value="">${esc(empty)}</option>${items.map(x=>`<option value="${esc(x.name)}"${x.name===chosen?' selected':''}>${esc(x.name)}</option>`).join('')}${chosen&&!items.some(x=>x.name===chosen)?`<option selected value="${esc(chosen)}">${esc(chosen)} (unmatched)</option>`:''}`;
 const byName=items=>[...items].sort((a,b)=>a.name.localeCompare(b.name));
 function persist(){
-  try{localStorage.setItem(STORAGE,JSON.stringify({characters,selected}));$('viewer-storage-note').textContent='Saved in this browser';}
+  try{localStorage.setItem(STORAGE,JSON.stringify({characters,selected,cardView}));$('viewer-storage-note').textContent='Saved in this browser';}
   catch{$('viewer-storage-note').textContent='Browser storage unavailable; keep this tab open';}
 }
 function restore(){
@@ -22,6 +25,7 @@ function restore(){
     const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');
     if(Array.isArray(saved?.characters))characters=saved.characters.filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string'&&Array.isArray(c.classes)&&c.stats&&Array.isArray(c.breakthroughs)).slice(0,50);
     selected=characters.some(c=>c.id===saved?.selected)?saved.selected:characters[0]?.id||'';
+    cardView=['compact','expanded'].includes(saved?.cardView)?saved.cardView:'auto';
   }catch{status('Saved characters could not be read. You can import the sheets again.');}
 }
 const current=()=>characters.find(c=>c.id===selected);
@@ -58,8 +62,9 @@ function render(){
   ${resolved.issues.length?`<ul class="viewer-issues">${resolved.issues.map(i=>`<li>${esc(i)}</li>`).join('')}<li><a href="#viewer-review" data-open-review>Review this import</a></li></ul>`:''}
   <div class="viewer-class-list">${resolved.classes.map(c=>previewLink(c.record,`${c.record.name} · L${c.level}`)+(c.inferred?`<small>from ${esc(c.origin)}</small>`:'')).join('')||'<p>No recognized class levels.</p>'}</div>
   <div class="viewer-stats">${statGroup('Main stats',MAIN,f.stats.main)}${statGroup('Sub-stats',SUB,f.stats.sub)}${statGroup('Combat',COMBAT_STATS,f.stats.combat)}</div><p class="viewer-note">Stats are the values reported on Core, including its equipment or conditional adjustments. They are not recalculated from classes. Missing fields are omitted.</p>
-  ${review(f)}<div class="viewer-section-heading"><h2>Abilities</h2></div><div class="viewer-ability-tools"><label>Search owned abilities<input id="viewer-ability-search" type="search" placeholder="Name, keyword or rules text" value="${esc(filterText)}"></label><label>Source<select id="viewer-ability-source"><option value="">All sources</option><option value="race">Race &amp; sub-race</option><option value="class">Classes</option><option value="breakthrough">Breakthroughs</option>${resolved.classes.map(c=>`<option value="class:${esc(c.record.classId)}">${esc(c.record.name)}</option>`).join('')}</select></label></div><p class="viewer-ability-count" id="viewer-ability-count" role="status"></p><div id="viewer-ability-deck" class="viewer-ability-deck class-detail-abilities"></div>`;
+  ${review(f)}<div class="viewer-section-heading"><h2>Abilities</h2></div><div class="viewer-ability-tools"><label>Search owned abilities<input id="viewer-ability-search" type="search" placeholder="Name, keyword or rules text" value="${esc(filterText)}"></label><label>Source<select id="viewer-ability-source"><option value="">All sources</option><option value="race">Race &amp; sub-race</option><option value="class">Classes</option><option value="breakthrough">Breakthroughs</option>${resolved.classes.map(c=>`<option value="class:${esc(c.record.classId)}">${esc(c.record.name)}</option>`).join('')}</select></label><label>Ability view<select id="viewer-card-view"><option value="auto">Automatic</option><option value="compact">Compact</option><option value="expanded">Expanded</option></select><small>Automatic: compact desktop, expanded mobile.</small></label></div><p class="viewer-ability-count" id="viewer-ability-count" role="status"></p><div id="viewer-ability-deck" class="viewer-ability-deck class-detail-abilities"></div>`;
   $('viewer-ability-source').value=filterSource;if($('viewer-ability-source').value!==filterSource)filterSource='';
+  $('viewer-card-view').value=cardView;
   renderDeck();
 }
 async function ruleHTML(url){
@@ -85,6 +90,8 @@ async function loadRule({el,card,version}){
     const template=document.createElement('template');template.innerHTML=html;
     // Associated grants have their own resolved entries: render each ID once.
     const article=template.content.querySelector('article.ability-row');if(!article)throw Error('Rules card unavailable');
+    const titleLink=article.querySelector('h3 a, h2 a');
+    if(titleLink&&card.record.previewHtml){titleLink.classList.add('ability-preview-link');titleLink.dataset.abilityPreview=card.record.previewHtml;}
     el.replaceChildren(article);el.classList.remove('viewer-rule-loading');
   }catch{if(el.isConnected&&version===renderVersion){el.innerHTML=`<p>Could not load the full rules. ${previewLink(card.record,'Open summary')}</p><button type="button" data-retry-rule>Retry</button>`;}}
   finally{el.removeAttribute('aria-busy');}
@@ -97,7 +104,17 @@ function renderDeck(){
     return rank(a)-rank(b)||a.record.name.localeCompare(b.record.name);
   });
   $('viewer-ability-count').textContent=`${cards.length} of ${resolved.cards.length} owned abilities & breakthroughs · Class unlocks at levels 1, 2, 4, 6 and 8. Shared grants appear once.`;
-  const deck=$('viewer-ability-deck');deck.innerHTML=cards.map((c,i)=>`<section class="viewer-owned-ability${c.kind==='breakthrough'?' is-breakthrough':''}" data-rule-index="${i}"><div class="viewer-sources"><span>From</span>${c.sources.map(s=>`<a href="${esc(s.url)}">${esc(s.name)}${s.level?' · L'+s.level:''}</a>`).join('')}</div><div class="viewer-rule-loading" aria-busy="true"><h3>${previewLink(c.record)}</h3><p>Loading full rules…</p></div></section>`).join('')||'<p>No matching owned abilities. Review the import or clear the filters.</p>';
+  const deck=$('viewer-ability-deck'),view=resolveCardView(cardView,smallScreen.matches);deck.dataset.view=view;
+  deck.innerHTML=cards.map((c,i)=>{
+    const sources=`<div class="viewer-sources"><span>From</span>${c.sources.map(s=>`<a href="${esc(s.url)}">${esc(s.name)}${s.level?' · L'+s.level:''}</a>`).join('')}</div>`;
+    let content;
+    if(view==='compact'){
+      const preview=document.createElement('template');preview.innerHTML=c.record.previewHtml||'';
+      content=compactAbilityCard(c,preview.content.querySelector('.ability-costs')?.outerHTML||'')+sources;
+    }else content=sources+`<div class="viewer-rule-loading" aria-busy="true"><h3>${previewLink(c.record)}</h3><p>Loading full rules…</p></div>`;
+    return `<section class="viewer-owned-ability${c.kind==='breakthrough'?' is-breakthrough':''}" data-rule-index="${i}">${content}</section>`;
+  }).join('')||'<p>No matching owned abilities. Review the import or clear the filters.</p>';
+  if(view==='compact')return;
   if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);queueRule(entry.target.querySelector('.viewer-rule-loading'),cards[Number(entry.target.dataset.ruleIndex)],version);}},{rootMargin:'500px'});
   deck.querySelectorAll('[data-rule-index]').forEach(el=>{if(observer)observer.observe(el);else queueRule(el.querySelector('.viewer-rule-loading'),cards[Number(el.dataset.ruleIndex)],version);});
   deck.querySelectorAll('[data-rule-index]').forEach(el=>el.addEventListener('click',event=>{if(event.target.closest('[data-retry-rule]'))queueRule(el.lastElementChild,cards[Number(el.dataset.ruleIndex)],version);}));
@@ -151,7 +168,11 @@ root.addEventListener('submit',event=>{
   f.localEdits=true;persist();render();status('Local corrections applied. The original sheet was not edited.');
 });
 root.addEventListener('input',event=>{if(event.target.id==='viewer-ability-search'){filterText=event.target.value;renderDeck();}});
-root.addEventListener('change',event=>{if(event.target.id==='viewer-ability-source'){filterSource=event.target.value;renderDeck();}});
+root.addEventListener('change',event=>{
+  if(event.target.id==='viewer-ability-source'){filterSource=event.target.value;renderDeck();}
+  if(event.target.id==='viewer-card-view'){cardView=event.target.value;persist();renderDeck();}
+});
+smallScreen.addEventListener('change',()=>{if(data&&current()&&cardView==='auto')renderDeck();});
 async function init(){
   try{
     const response=await fetch('/assets/builder-data.json',{cache:'no-cache'});if(!response.ok)throw Error('Rules unavailable');data=await response.json();
