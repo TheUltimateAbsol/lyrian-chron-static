@@ -104,7 +104,7 @@
   });
 
   const keywordLinks = [...document.querySelectorAll(".keyword[data-tooltip]")];
-  if (keywordLinks.length || document.querySelector('.builder-page')) {
+  if (keywordLinks.length || document.querySelector('.builder-page, .character-viewer-page')) {
     const tooltip = document.createElement("div");
     tooltip.id = "keyword-tooltip";
     tooltip.className = "keyword-tooltip-popover";
@@ -156,7 +156,7 @@
   }
 
   const abilityPreviewLinks = [...document.querySelectorAll(".ability-preview-link[data-ability-preview]")];
-  if (abilityPreviewLinks.length || document.querySelector('.builder-page')) {
+  if (abilityPreviewLinks.length || document.querySelector('.builder-page, .character-viewer-page')) {
     const tooltip = document.createElement("div");
     tooltip.id = "ability-preview-tooltip";
     tooltip.className = "ability-preview-popover";
