@@ -1,6 +1,7 @@
 import {MAIN,SUB} from './builder-engine.mjs';
-import {CLAN_NAMES,COMBAT_STATS,fetchCharacterSheet,parseCSV,parseCore,resolveCharacter,normalizeName,matchNamed} from './character-sheet-model.mjs';
+import {CLAN_NAMES,COMBAT_STATS,fetchCharacterSheet,parseSheetURL,parseCSV,parseCore,resolveCharacter,normalizeName,matchNamed} from './character-sheet-model.mjs';
 import {resolveCardView,compactAbilityCard,groupOwnedAbilities} from './character-viewer-cards.mjs';
+import {createViewerShareLink,parseViewerShareLink} from './character-viewer-share.mjs';
 
 const root=document.querySelector('.character-viewer-page');
 const $=id=>document.getElementById(id);
@@ -8,6 +9,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const STORAGE='lyrian-character-viewer-v1';
 let data,characters=[],selected='',resolved,filterText='',filterSource='',busy=false;
 let cardView='auto';
+let pendingSharedLink=false;
 const smallScreen=matchMedia('(max-width: 600px)');
 const ruleRequests=new Map();
 let observer,renderVersion=0;
@@ -38,6 +40,8 @@ function saveCharacter(facts){
 }
 function library(){
   $('viewer-library').hidden=!characters.length;
+  $('viewer-share').disabled=busy||!characters.some(c=>c.sourceURL);
+  $('viewer-share-output').hidden=true;
   $('viewer-characters').innerHTML=characters.map(c=>{
     const r=matchNamed(data.races,c.race),a=matchNamed(data.ancestries,c.subrace),image=a?.imageUrl||r?.imageUrl;
     return `<button type="button" class="viewer-character-choice" data-select-character="${esc(c.id)}" aria-pressed="${c.id===selected}">${image?`<img src="${esc(image)}" alt="" loading="lazy">`:''}<span><strong>${esc(c.name)}</strong><small>${esc([c.race,c.subrace].filter(Boolean).join(' · '))}</small><small>${c.classes.length} class${c.classes.length===1?'':'es'}</small></span></button>`;
@@ -119,16 +123,27 @@ function renderDeck(){
   deck.querySelectorAll('[data-rule-index]').forEach(el=>{if(observer)observer.observe(el);else queueRule(el.querySelector('.viewer-rule-loading'),cards[Number(el.dataset.ruleIndex)],version);});
   deck.querySelectorAll('[data-rule-index]').forEach(el=>el.addEventListener('click',event=>{if(event.target.closest('[data-retry-rule]'))queueRule(el.lastElementChild,cards[Number(el.dataset.ruleIndex)],version);}));
 }
-function setBusy(value){busy=value;$('viewer-import').querySelector('button').disabled=value;$('viewer-csv').disabled=value;root.querySelectorAll('[data-refresh-character]').forEach(el=>el.disabled=value);}
-$('viewer-import').addEventListener('submit',async event=>{
-  event.preventDefault();if(busy||!data)return;setBusy(true);showErrors([]);
-  const links=[...new Set($('viewer-urls').value.split(/\s+/).filter(Boolean))],errors=[];let count=0;
+function setBusy(value){busy=value;$('viewer-import').querySelector('button').disabled=value;$('viewer-csv').disabled=value;$('viewer-share').disabled=value||!characters.some(c=>c.sourceURL);root.querySelectorAll('[data-refresh-character]').forEach(el=>el.disabled=value);if(!value&&pendingSharedLink){pendingSharedLink=false;queueMicrotask(()=>void loadSharedLink());}}
+async function importSheets(links,{focus='',shared=false,errors:initialErrors=[]}={}){
+  if(busy||!data)return;setBusy(true);showErrors([]);
+  const errors=[...initialErrors];let count=0,corrected=0;
   for(const [i,url]of links.entries()){
-    status(`Reading sheet ${i+1} of ${links.length}…`);
+    status(`Reading ${shared?'shared ':''}sheet ${i+1} of ${links.length}…`);
+    const existing=shared?characters.find(c=>c.spreadsheetId===parseSheetURL(url).spreadsheetId):null;
+    if(shared&&existing?.localEdits){count++;corrected++;continue;}
     try{saveCharacter(await fetchCharacterSheet(url));count++;render();}
     catch(error){errors.push(`Link ${i+1}: ${error.message==='Failed to fetch'?'The browser could not read the sheet. Check public viewing access, or import its Core CSV.':error.message}`);}
   }
-  setBusy(false);showErrors(errors);status(`${count} sheet${count===1?'':'s'} loaded. ${errors.length?errors.length+' could not be read.':''}`);if(count)$('viewer-urls').value='';
+  if(focus){const preferred=characters.find(c=>c.spreadsheetId===focus);if(preferred){selected=preferred.id;persist();}}
+  setBusy(false);render();showErrors(errors);status(`${count} ${shared?'shared ':''}sheet${count===1?'':'s'} loaded.${errors.length?' '+errors.length+' could not be read.':''}${corrected?' Kept local corrections for '+corrected+' saved character'+(corrected===1?'':'s')+'; use Refresh to replace them.':''}`);if(count)$('viewer-urls').value='';
+}
+async function loadSharedLink(){
+  if(busy){pendingSharedLink=true;return;}
+  const shared=parseViewerShareLink(location.href);if(!shared.hasSharedSheets)return;
+  await importSheets(shared.links,{...shared,shared:true});
+}
+$('viewer-import').addEventListener('submit',async event=>{
+  event.preventDefault();await importSheets([...new Set($('viewer-urls').value.split(/\s+/).filter(Boolean))]);
 });
 $('viewer-csv').addEventListener('change',async event=>{
   if(!data||busy)return;setBusy(true);const errors=[];let count=0;
@@ -141,6 +156,16 @@ $('viewer-csv').addEventListener('change',async event=>{
 });
 root.addEventListener('click',async event=>{
   const target=event.target.closest('button,a');if(!target||!data)return;
+  if(target.hasAttribute('data-share-characters')){
+    try{
+      const share=createViewerShareLink(characters,{baseURL:location.href,selectedId:selected});
+      $('viewer-share-link').value=share.url;$('viewer-share-output').hidden=false;
+      $('viewer-share-note').textContent=`Opens ${share.count} linked character${share.count===1?'':'s'} automatically. Includes source sheet links, not local corrections.${share.omitted?' '+share.omitted+' local CSV import'+(share.omitted===1?' is':'s are')+' excluded.':''} Sheets must remain readable without signing in.`;
+      try{await navigator.clipboard.writeText(share.url);status('Share link copied. Opening it loads all linked characters automatically.');}
+      catch{$('viewer-share-link').focus();$('viewer-share-link').select();status('Your browser could not copy automatically. Copy the selected share link.');}
+    }catch(error){status(error.message);}
+    return;
+  }
   if(target.hasAttribute('data-select-character')){selected=target.dataset.selectCharacter;filterText='';filterSource='';persist();render();return;}
   if(target.hasAttribute('data-open-review')){$('viewer-review').open=true;return;}
   if(target.hasAttribute('data-add-class')){$('viewer-edit-classes').insertAdjacentHTML('beforeend',classEdit());return;}
@@ -173,10 +198,12 @@ root.addEventListener('change',event=>{
   if(event.target.id==='viewer-card-view'){cardView=event.target.value;persist();renderDeck();}
 });
 smallScreen.addEventListener('change',()=>{if(data&&current()&&cardView==='auto')renderDeck();});
+addEventListener('hashchange',()=>{if(data)void loadSharedLink();});
 async function init(){
   try{
     const response=await fetch('/assets/builder-data.json',{cache:'no-cache'});if(!response.ok)throw Error('Rules unavailable');data=await response.json();
     restore();render();status(characters.length?'Saved characters restored. Refresh a sheet to read its latest values.':'Paste sheet links to get started. No source sheets will be edited.');
+    await loadSharedLink();
   }catch{status('The manual data could not be loaded. Reload the page to try again.');$('viewer-import').querySelector('button').disabled=true;}
 }
 void init();
