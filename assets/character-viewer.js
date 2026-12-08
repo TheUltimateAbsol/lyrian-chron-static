@@ -1,7 +1,7 @@
 import {MAIN,SUB} from './builder-engine.mjs';
-import {CLAN_NAMES,COMBAT_STATS,fetchCharacterSheet,parseSheetURL,parseCSV,parseCore,resolveCharacter,normalizeName,matchNamed} from './character-sheet-model.mjs';
+import {CLAN_NAMES,COMBAT_STATS,fetchCharacterSheet,parseCSV,parseCore,resolveCharacter,normalizeName,matchNamed} from './character-sheet-model.mjs';
 import {resolveCardView,compactAbilityCard,groupOwnedAbilities} from './character-viewer-cards.mjs';
-import {createViewerShareLink,parseViewerShareLink} from './character-viewer-share.mjs';
+import {createViewerShareLink,parseViewerShareLink,sharedSheetPlan,sharedCharacterSelection,readMissingSharedSheets} from './character-viewer-share.mjs';
 
 const root=document.querySelector('.character-viewer-page');
 const $=id=>document.getElementById(id);
@@ -10,6 +10,7 @@ const STORAGE='lyrian-character-viewer-v1';
 let data,characters=[],selected='',resolved,filterText='',filterSource='',busy=false;
 let cardView='auto';
 let pendingSharedLink=false;
+let selectionRevision=0;
 const smallScreen=matchMedia('(max-width: 600px)');
 const ruleRequests=new Map();
 let observer,renderVersion=0;
@@ -32,11 +33,11 @@ function restore(){
 }
 const current=()=>characters.find(c=>c.id===selected);
 function showErrors(errors){const el=$('viewer-import-errors');el.hidden=!errors.length;el.innerHTML=errors.map(x=>`<li>${esc(x)}</li>`).join('');}
-function saveCharacter(facts){
+function saveCharacter(facts,{select=true}={}){
   const old=characters.find(c=>facts.spreadsheetId&&c.spreadsheetId===facts.spreadsheetId);
   const item={...facts,id:old?.id||uid()};
   if(old)characters[characters.indexOf(old)]=item;else characters.push(item);
-  selected=item.id;persist();
+  if(select)selected=item.id;persist();
 }
 function library(){
   $('viewer-library').hidden=!characters.length;
@@ -124,23 +125,35 @@ function renderDeck(){
   deck.querySelectorAll('[data-rule-index]').forEach(el=>el.addEventListener('click',event=>{if(event.target.closest('[data-retry-rule]'))queueRule(el.lastElementChild,cards[Number(el.dataset.ruleIndex)],version);}));
 }
 function setBusy(value){busy=value;$('viewer-import').querySelector('button').disabled=value;$('viewer-csv').disabled=value;$('viewer-share').disabled=value||!characters.some(c=>c.sourceURL);root.querySelectorAll('[data-refresh-character]').forEach(el=>el.disabled=value);if(!value&&pendingSharedLink){pendingSharedLink=false;queueMicrotask(()=>void loadSharedLink());}}
-async function importSheets(links,{focus='',shared=false,errors:initialErrors=[]}={}){
+async function importSheets(links){
   if(busy||!data)return;setBusy(true);showErrors([]);
-  const errors=[...initialErrors];let count=0,corrected=0;
+  const errors=[];let count=0;
   for(const [i,url]of links.entries()){
-    status(`Reading ${shared?'shared ':''}sheet ${i+1} of ${links.length}…`);
-    const existing=shared?characters.find(c=>c.spreadsheetId===parseSheetURL(url).spreadsheetId):null;
-    if(shared&&existing?.localEdits){count++;corrected++;continue;}
+    status(`Reading sheet ${i+1} of ${links.length}…`);
     try{saveCharacter(await fetchCharacterSheet(url));count++;render();}
     catch(error){errors.push(`Link ${i+1}: ${error.message==='Failed to fetch'?'The browser could not read the sheet. Check public viewing access, or import its Core CSV.':error.message}`);}
   }
-  if(focus){const preferred=characters.find(c=>c.spreadsheetId===focus);if(preferred){selected=preferred.id;persist();}}
-  setBusy(false);render();showErrors(errors);status(`${count} ${shared?'shared ':''}sheet${count===1?'':'s'} loaded.${errors.length?' '+errors.length+' could not be read.':''}${corrected?' Kept local corrections for '+corrected+' saved character'+(corrected===1?'':'s')+'; use Refresh to replace them.':''}`);if(count)$('viewer-urls').value='';
+  setBusy(false);render();showErrors(errors);status(`${count} sheet${count===1?'':'s'} loaded.${errors.length?' '+errors.length+' could not be read.':''}`);if(count)$('viewer-urls').value='';
 }
-async function loadSharedLink(){
+async function loadSharedLink({preserveSelection=false}={}){
   if(busy){pendingSharedLink=true;return;}
   const shared=parseViewerShareLink(location.href);if(!shared.hasSharedSheets)return;
-  await importSheets(shared.links,{...shared,shared:true});
+  const cachedSelection=sharedCharacterSelection(shared,characters,selected,{preserveSelection});
+  if(cachedSelection!==selected){selected=cachedSelection;persist();render();}
+  if(!sharedSheetPlan(shared,characters).missing.length){
+    showErrors(shared.errors);status('Shared characters restored from saved copies. Use Refresh to read updated sheet values.');return;
+  }
+  const revisionBefore=selectionRevision;
+  setBusy(true);showErrors([]);
+  const result=await readMissingSharedSheets(shared,characters,{onProgress:(index,total)=>status(`Reading missing shared sheet ${index} of ${total}…`)});
+  const selectedBefore=selected;
+  for(const facts of result.loaded)saveCharacter(facts,{select:false});
+  if(selectionRevision===revisionBefore){selected=sharedCharacterSelection(shared,characters,selected,{preserveSelection});persist();}
+  setBusy(false);
+  // Cached panels have not changed. Updating just the character list preserves
+  // the visible ability cards, filters, keyboard focus and scroll position.
+  if(selected!==selectedBefore)render();else if(result.loaded.length)library();
+  showErrors(result.errors);status(`${result.cached.length} saved character${result.cached.length===1?'':'s'} reused; ${result.loaded.length} new sheet${result.loaded.length===1?'':'s'} loaded.${result.errors.length?' '+result.errors.length+' could not be read.':''} Use Refresh to read updated sheet values.`);
 }
 $('viewer-import').addEventListener('submit',async event=>{
   event.preventDefault();await importSheets([...new Set($('viewer-urls').value.split(/\s+/).filter(Boolean))]);
@@ -166,7 +179,7 @@ root.addEventListener('click',async event=>{
     }catch(error){status(error.message);}
     return;
   }
-  if(target.hasAttribute('data-select-character')){selected=target.dataset.selectCharacter;filterText='';filterSource='';persist();render();return;}
+  if(target.hasAttribute('data-select-character')){selectionRevision++;selected=target.dataset.selectCharacter;filterText='';filterSource='';persist();render();return;}
   if(target.hasAttribute('data-open-review')){$('viewer-review').open=true;return;}
   if(target.hasAttribute('data-add-class')){$('viewer-edit-classes').insertAdjacentHTML('beforeend',classEdit());return;}
   if(target.hasAttribute('data-add-breakthrough')){$('viewer-edit-breakthroughs').insertAdjacentHTML('beforeend',btEdit());return;}
@@ -202,8 +215,11 @@ addEventListener('hashchange',()=>{if(data)void loadSharedLink();});
 async function init(){
   try{
     const response=await fetch('/assets/builder-data.json',{cache:'no-cache'});if(!response.ok)throw Error('Rules unavailable');data=await response.json();
-    restore();render();status(characters.length?'Saved characters restored. Refresh a sheet to read its latest values.':'Paste sheet links to get started. No source sheets will be edited.');
-    await loadSharedLink();
+    restore();
+    const shared=parseViewerShareLink(location.href);
+    if(shared.hasSharedSheets){const next=sharedCharacterSelection(shared,characters,selected,{preserveSelection:true});if(next!==selected){selected=next;persist();}}
+    render();status(characters.length?'Saved characters restored. Refresh a sheet to read its latest values.':'Paste sheet links to get started. No source sheets will be edited.');
+    await loadSharedLink({preserveSelection:true});
   }catch{status('The manual data could not be loaded. Reload the page to try again.');$('viewer-import').querySelector('button').disabled=true;}
 }
 void init();

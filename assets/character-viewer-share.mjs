@@ -1,4 +1,37 @@
-import {parseSheetURL} from './character-sheet-model.mjs';
+import {parseSheetURL,fetchCharacterSheet} from './character-sheet-model.mjs';
+
+function sheetId(character){
+  if(character.spreadsheetId)return character.spreadsheetId;
+  try{return parseSheetURL(character.sourceURL).spreadsheetId;}catch{return '';}
+}
+
+export function sharedSheetPlan(shared,characters){
+  const cachedById=new Map(characters.map(c=>[sheetId(c),c]));
+  const references=shared.links.map(url=>({url,id:parseSheetURL(url).spreadsheetId}));
+  return {references,cached:references.filter(r=>cachedById.has(r.id)).map(r=>cachedById.get(r.id)),missing:references.filter(r=>!cachedById.has(r.id))};
+}
+
+export function sharedCharacterSelection(shared,characters,selected,{preserveSelection=false}={}){
+  const references=sharedSheetPlan(shared,characters).references;
+  const ids=new Set(references.map(r=>r.id)),current=characters.find(c=>c.id===selected);
+  if(preserveSelection&&current&&ids.has(sheetId(current)))return selected;
+  const preferred=characters.find(c=>sheetId(c)===shared.focus&&ids.has(sheetId(c)));
+  if(preferred)return preferred.id;
+  if(current&&ids.has(sheetId(current)))return selected;
+  for(const ref of references){const match=characters.find(c=>sheetId(c)===ref.id);if(match)return match.id;}
+  return selected;
+}
+
+// Read only missing references. Do not select tabs, render panels or overwrite
+// saved copies as each network request finishes.
+export async function readMissingSharedSheets(shared,characters,{fetchSheet=fetchCharacterSheet,onProgress=()=>{}}={}){
+  const {cached,missing}=sharedSheetPlan(shared,characters),loaded=[],errors=[...shared.errors];
+  for(const [index,ref]of missing.entries()){
+    onProgress(index+1,missing.length);
+    try{loaded.push(await fetchSheet(ref.url));}catch(error){errors.push(`Shared sheet: ${error.message==='Failed to fetch'?'The browser could not read the sheet. Check public viewing access, or import its Core CSV.':error.message}`);}
+  }
+  return {cached,loaded,errors};
+}
 
 // Only public source references belong in a share URL, never sheet contents or
 // browser-local corrections. A fragment is not sent to the static web server.
