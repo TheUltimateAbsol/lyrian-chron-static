@@ -24,11 +24,12 @@ export function sharedCharacterSelection(shared,characters,selected,{preserveSel
 
 // Read only missing references. Do not select tabs, render panels or overwrite
 // saved copies as each network request finishes.
-export async function readMissingSharedSheets(shared,characters,{fetchSheet=fetchCharacterSheet,onProgress=()=>{}}={}){
+export async function readMissingSharedSheets(shared,characters,{fetchSheet=fetchCharacterSheet,onProgress=()=>{},onSettled=()=>{}}={}){
   const {cached,missing}=sharedSheetPlan(shared,characters),loaded=[],errors=[...shared.errors];
   for(const [index,ref]of missing.entries()){
     onProgress(index+1,missing.length);
     try{loaded.push(await fetchSheet(ref.url));}catch(error){errors.push(`Shared sheet: ${error.message==='Failed to fetch'?'The browser could not read the sheet. Check public viewing access, or import its Core CSV.':error.message}`);}
+    onSettled(index+1,missing.length);
   }
   return {cached,loaded,errors};
 }
