@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "version": "0.13.3",
+  "files": {
+    "classes": {
+      "url": "https://lyrian.splatpass.net/data/classes.json",
+      "count": 188
+    },
+    "races": {
+      "url": "https://lyrian.splatpass.net/data/races.json",
+      "count": 49
+    },
+    "abilities": {
+      "url": "https://lyrian.splatpass.net/data/abilities.json",
+      "count": 1155
+    },
+    "items": {
+      "url": "https://lyrian.splatpass.net/data/items.json",
+      "count": 208
+    },
+    "monsters": {
+      "url": "https://lyrian.splatpass.net/data/monsters.json",
+      "count": 84
+    },
+    "monster-abilities": {
+      "url": "https://lyrian.splatpass.net/data/monster-abilities.json",
+      "count": 144
+    },
+    "monster-actions": {
+      "url": "https://lyrian.splatpass.net/data/monster-actions.json",
+      "count": 163
+    },
+    "breakthroughs": {
+      "url": "https://lyrian.splatpass.net/data/breakthroughs.json",
+      "count": 90
+    },
+    "keywords": {
+      "url": "https://lyrian.splatpass.net/data/keywords.json",
+      "count": 92
+    },
+    "grants": {
+      "url": "https://lyrian.splatpass.net/data/grants.json",
+      "count": 1702
+    }
+  }
+}

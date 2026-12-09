@@ -304,23 +304,54 @@
   const searchCards = [...document.querySelectorAll("[data-search-card]")];
   if (searchInput && searchCards.length) {
     searchInput.value = params.get("q") || "";
+    const fold = value => normalize(value).normalize("NFKD").replace(/\p{M}/gu, "").replace(/['’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const entries = searchCards.map(card => {
+      const title = fold(card.dataset.name);
+      return {card, title, words:title.split(" "), text:fold(card.dataset.search), facets:JSON.parse(card.dataset.facets||"{}")};
+    });
+    // One insertion, deletion, substitution, or adjacent transposition in a title word.
+    function near(a,b) {
+      if (a.length < 4 || Math.abs(a.length-b.length)>1) return false;
+      let i=0;
+      while(i<a.length && a[i]===b[i]) i++;
+      if(a.length!==b.length) {
+        const [long,short]=a.length>b.length?[a,b]:[b,a];
+        return long.slice(i+1)===short.slice(i);
+      }
+      return a.slice(i+1)===b.slice(i+1) ||
+        (a[i]===b[i+1] && a[i+1]===b[i] && a.slice(i+2)===b.slice(i+2));
+    }
     const updateSearch = () => {
-      const query = normalize(searchInput.value);
-      let shown = 0;
-      for (const card of searchCards) {
-        const visible = !query || normalize(`${card.dataset.name} ${card.dataset.search}`).includes(query);
-        card.hidden = !visible;
-        if (visible) shown++;
+      const filters=[];
+      const remaining=searchInput.value.replace(/(?:^|\s)(ap|rp|mp|keyword|source|kind|tier):(?:"([^"]+)"|(\S+))/gi, (_,key,quoted,word)=>{
+        filters.push([key.toLowerCase(),fold(quoted||word)]);
+        return " ";
+      });
+      const query=fold(remaining), tokens=query.split(" ").filter(Boolean);
+      const visible=[];
+      for(const entry of entries) {
+        const {title,words,text,card}=entry;
+        if (!filters.every(([key,value])=>entry.facets[key]?.some(v=>fold(String(v))===value))) {
+          card.hidden=true;
+          continue;
+        }
+        let rank=0;
+        if(!query || title===query) rank=1;
+        else if(title.startsWith(query)) rank=2;
+        else if(title.includes(query)) rank=3;
+        else if(tokens.every(t=>words.some(w=>w.startsWith(t)))) rank=4;
+        else if(tokens.every(t=>words.some(w=>w===t || near(t,w)))) rank=5;
+        else if(text.includes(query)) rank=6;
+        else if(tokens.every(t=>text.includes(t))) rank=7;
+        card.hidden=!rank;
+        if(rank) visible.push({entry,rank});
       }
-      if (query) {
-        searchCards.sort((a, b) => {
-          const aTitleMatch = normalize(a.dataset.name).includes(query);
-          const bTitleMatch = normalize(b.dataset.name).includes(query);
-          if (aTitleMatch !== bTitleMatch) return aTitleMatch ? -1 : 1;
-          return normalize(a.dataset.name).localeCompare(normalize(b.dataset.name));
-        }).forEach(card => card.parentElement.append(card));
-      }
-      document.querySelector("[data-search-count]").textContent = `${shown} result${shown === 1 ? "" : "s"}`;
+      visible.sort((a,b)=>a.rank-b.rank || a.entry.title.localeCompare(b.entry.title));
+      const container=searchCards[0].parentElement;
+      const fragment=document.createDocumentFragment();
+      for(const {entry} of visible) fragment.append(entry.card);
+      container.append(fragment);
+      document.querySelector("[data-search-count]").textContent = `${visible.length} result${visible.length===1?"":"s"}`;
     };
     searchInput.addEventListener("input", updateSearch);
     updateSearch();

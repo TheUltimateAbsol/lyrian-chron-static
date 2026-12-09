@@ -1,0 +1,8 @@
+# Lyrian Chronicles Online Manual
+
+> Fan reference for Angel’s Sword RPG, rules version 0.13.3.
+
+## Lookup
+- [Rules lookup](https://lyrian.splatpass.net/reference/): Cost tables, class tiers and unlock paths.
+- [JSON manifest](https://lyrian.splatpass.net/data/manifest.json): Typed costs and canonical URLs for exact queries.
+- [Rulebook](https://lyrian.splatpass.net/rulebook/): Cite the relevant heading.
