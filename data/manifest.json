@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "version": "0.13.3",
   "files": {
     "classes": {
@@ -42,5 +42,116 @@
       "url": "https://lyrian.splatpass.net/data/grants.json",
       "count": 1702
     }
+  },
+  "query": {
+    "url": "https://lyrian.splatpass.net/data/query-index.json",
+    "fields": {
+      "ap": "number",
+      "rp": "number",
+      "mp": "number",
+      "tier": "number",
+      "level": "number",
+      "rangeft": "number",
+      "difficulty": "number",
+      "xp": "number",
+      "clim": "number",
+      "burden": "number",
+      "hp": "number",
+      "kind": "text",
+      "keyword": "text",
+      "source": "text",
+      "attack": "text",
+      "damage": "text",
+      "deals": "text",
+      "heart": "text",
+      "soul": "text",
+      "skill": "text",
+      "skill1": "text",
+      "skill3": "text",
+      "role": "text",
+      "primaryrole": "text",
+      "secondaryrole": "text",
+      "lineage": "text",
+      "itemtype": "text",
+      "subtype": "text",
+      "monstertype": "text",
+      "danger": "text",
+      "range": "text",
+      "aptype": "text",
+      "rptype": "text",
+      "mptype": "text",
+      "grant.attack": "text",
+      "grant.damage": "text",
+      "grant.deals": "text",
+      "grant.keyword": "text",
+      "grant.ap": "number",
+      "grant.rp": "number",
+      "grant.mp": "number",
+      "grant.level": "number"
+    },
+    "examples": [
+      [
+        "Which moves mention Heavy attacks for at most 2 AP?",
+        "kind:Ability attack:Heavy ap<=2"
+      ],
+      [
+        "Which Light attacks cost no MP as explicitly listed?",
+        "kind:Ability attack:Light mp=0"
+      ],
+      [
+        "Which Precise attacks have a fixed range of at least 30 feet?",
+        "attack:Precise rangeft>=30"
+      ],
+      [
+        "Which abilities mention Fire damage for less than 3 MP?",
+        "kind:Ability damage:Fire mp<3"
+      ],
+      [
+        "Which moves explicitly say they deal Fire damage with at most 2 AP?",
+        "kind:Ability deals:Fire ap<=2"
+      ],
+      [
+        "Which tier 1 classes can choose Fitness for Heart?",
+        "kind:Class tier=1 heart:Fitness"
+      ],
+      [
+        "Which classes above tier 1 can choose Focus for Soul and Medicine at level 3?",
+        "tier>1 soul:Focus skill3:Medicine"
+      ],
+      [
+        "Which Encounter Start abilities come from classes below tier 3?",
+        "keyword:\"Encounter Start\" tier<3"
+      ],
+      [
+        "Which breakthroughs cost 100 to 200 EXP inclusive?",
+        "type:Breakthrough xp>=100 xp<=200"
+      ],
+      [
+        "Which abilities have a variable AP cost?",
+        "kind:Ability aptype:variable"
+      ],
+      [
+        "Which classes offer Stealth at level 1?",
+        "kind:Class skill1:Stealth"
+      ],
+      [
+        "Which monsters have more than 50 HP?",
+        "kind:Monster hp>50"
+      ],
+      [
+        "Which tier 1 classes grant an Encounter Start ability?",
+        "kind:Class tier=1 grant.keyword:\"Encounter Start\""
+      ],
+      [
+        "Which sub-races grant a feature mentioning Light attacks?",
+        "kind:\"Sub-race\" grant.attack:Light"
+      ],
+      [
+        "Which standard weapon items cost at most 1,000 Clim?",
+        "subtype:Weapon clim<=1000"
+      ]
+    ],
+    "guide": "https://lyrian.splatpass.net/reference/query/",
+    "semantics": "AND across filters. Numeric comparisons use listed numeric values. Absent values do not match. Costs distinguish fixed, choice, variable, and unlisted. Damage and attack fields describe explicit rules mentions."
   }
 }

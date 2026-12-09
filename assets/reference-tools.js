@@ -15,6 +15,15 @@
     Promise.resolve(context.registerTool({name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},
       annotations:{readOnlyHint:true},execute:async args=>JSON.stringify(await execute(args))})).catch(()=>{});
   }
+  tool('query_rules','Search all record types with typed filters. Examples: kind:Ability attack:Heavy ap<=2, tier>1 heart:Fitness, soul:Focus skill3:Medicine, xp>=100 xp<=200, damage:Fire, keyword:"Encounter Start". Result URLs cite full rules; damage and attack are mentions. Use get_query_fields for available fields.',{query:string,offset:{type:'integer',minimum:0}},async ({query,offset=0})=>{
+    const [{parseQuery,matches,fold},data]=await Promise.all([import('/assets/rules-query.mjs'),records('query-index')]);
+    const parsed=parseQuery(query);
+    if(parsed.error)return {error:parsed.error};
+    const grantFilters=parsed.filters.filter(f=>f[0].startsWith('grant.')).map(([k,...rest])=>[k.slice(6),...rest]);
+    const hits=data.records.filter(r=>matches(r.facets,parsed) && (!parsed.text || fold(r.name).includes(parsed.text)));
+    return {version:data.version,total:hits.length,results:hits.slice(offset,offset+25).map(r=>({name:r.name,url:r.url,kind:r.facets.kind[0],grants:grantFilters.length?r.facets.grants?.filter(g=>matches(g,{filters:grantFilters})):undefined,matched:Object.fromEntries(parsed.filters.map(([k])=>[k,r.facets[k]])),evidence:Object.entries(r.evidence).filter(([key])=>parsed.filters.some(([k,,v])=>fold(key)===fold(k+' '+v))).map(([,v])=>v)}))};
+  },['query']);
+  tool('get_query_fields','List supported fields, their types and example queries.',{},async()=> (await records('manifest')).query);
   tool('find_abilities','Find player or monster abilities by name, rules text, keyword, resource costs and granting class tier. Results include citation URLs.',
     {text:string,keyword:string,ap:{type:'integer'},rp:{type:'integer'},mp:{type:'integer'},tier:{type:'integer'},monsters:{type:'boolean'},offset:{type:'integer',minimum:0}},async args=>{
       const names=args.monsters?['monster-actions','monster-abilities']:['abilities'];

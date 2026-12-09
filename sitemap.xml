@@ -2188,6 +2188,9 @@
   <url><loc>https://lyrian.splatpass.net/races/youkai/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/races/yuki-onna/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/attack/heavy/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/attack/light/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/attack/precise/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/cost/ap/0/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/cost/ap/1/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/cost/ap/2/</loc><lastmod>2026-12-09</lastmod></url>
@@ -2207,9 +2210,162 @@
   <url><loc>https://lyrian.splatpass.net/reference/cost/rp/1/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/cost/rp/2/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/cost/rp/variable/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/arcane/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/astra/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/bludgeoning/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/dark/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/earth/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/fire/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/frost/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/holy/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/lightning/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/physical/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/piercing/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/poison/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/true/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/water/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/damage/wind/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/encounter-start/tier-1/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/encounter-start/tier-2/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/encounter-start/tier-3/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/heart/awareness/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/heart/cunning/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/heart/fitness/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/heart/presence/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/heart/reason/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/active/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/aerial-mage/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/aid/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/analyze/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/arcane/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/artillery/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/augment/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/aura/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/bajiquan/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/blanketing/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/bleeding/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/blinded/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/block-crush/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/bounded-field/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/broken/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/burning/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/calcification/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/cannon/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/celestial/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/challenge/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/charm/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/circuit/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/combo/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/concentration/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/counter/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/crushing/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/curse/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/dark/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/daze/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/dazed/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/disarm/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/dispel/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/divination/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/divine/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/domain/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/downed/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/dual-wield/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/earth/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/enchantment/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/encounter-conclusion/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/encounter-start/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/errand/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/esoteric-art/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/expose/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/fear/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/fire/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/flashback/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/frost/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/full-pierce/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/grapple/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/gravity/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/guard-crush/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/hacking/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/half-pierce/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/half-rapid/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/healing/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/hiding/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/holy/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/iaijutsu/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/idol/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/illumination/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/illusion/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/immovable/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/instant/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/interlude/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/isolated/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/jump/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/killing-blow/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/light/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/lightning/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/lock-on/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/lockstep/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/mandate/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/mind-affecting/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/miracle/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/movement/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/mystic-eye/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/ninjutsu/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/offstep/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/opener/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/opportunistic/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/overcharge/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/pass/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/persist/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/petrify/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/pinpoint/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/poison/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/presence-concealment/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/prone/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/quick/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/rage/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/rapid/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/reaction/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/regrowth/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/root/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/safe/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/salvo/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/sanctify/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/scatter/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/secret-art/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/sensory/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/setup/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/shadow/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/shaken/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/shield/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/shieldbreaker/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/sidestep/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/slow/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/soaked/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/song/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/sound/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/special/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/spell/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/stacking/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/stagger/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/stance/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/static/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/stealth/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/strafe/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/stun/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/summon/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/sunder/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/sure-hit/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/teleport/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/toxic/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/transformation/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/trick-attack/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/type/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/unarmed-strike/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/unbalanced/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/upkeep/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/water/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/keyword/wind/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/progression/agility/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/progression/alchemy/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/progression/animal-husbandry/</loc><lastmod>2026-12-09</lastmod></url>
@@ -2250,6 +2406,26 @@
   <url><loc>https://lyrian.splatpass.net/reference/progression/stealth/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/progression/survival/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/progression/toughness/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/query/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-abilities-have-a-variable-ap-cost/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-abilities-mention-fire-damage-for-less-than-3-mp/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-breakthroughs-cost-100-to-200-exp-inclusive/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-classes-above-tier-1-can-choose-focus-for-soul-and-medicine-at-level-3/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-classes-offer-stealth-at-level-1/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-encounter-start-abilities-come-from-classes-below-tier-3/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-light-attacks-cost-no-mp-as-explicitly-listed/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-monsters-have-more-than-50-hp/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-moves-explicitly-say-they-deal-fire-damage-with-at-most-2-ap/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-moves-mention-heavy-attacks-for-at-most-2-ap/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-precise-attacks-have-a-fixed-range-of-at-least-30-feet/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-standard-weapon-items-cost-at-most-1-000-clim/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-sub-races-grant-a-feature-mentioning-light-attacks/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-tier-1-classes-can-choose-fitness-for-heart/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/questions/which-tier-1-classes-grant-an-encounter-start-ability/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/soul/agility/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/soul/focus/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/soul/power/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lyrian.splatpass.net/reference/soul/toughness/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/unlocks/class/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/unlocks/race/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://lyrian.splatpass.net/reference/unlocks/sub-race/</loc><lastmod>2026-12-09</lastmod></url>

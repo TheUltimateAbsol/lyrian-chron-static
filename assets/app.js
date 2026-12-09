@@ -302,7 +302,7 @@
 
   const searchInput = document.querySelector("[data-search-query]");
   const searchCards = [...document.querySelectorAll("[data-search-card]")];
-  if (searchInput && searchCards.length) {
+  if (searchInput && searchCards.length) import("/assets/rules-query.mjs").then(({parseQuery,matches}) => {
     searchInput.value = params.get("q") || "";
     const fold = value => normalize(value).normalize("NFKD").replace(/\p{M}/gu, "").replace(/['’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     const entries = searchCards.map(card => {
@@ -322,16 +322,12 @@
         (a[i]===b[i+1] && a[i+1]===b[i] && a.slice(i+2)===b.slice(i+2));
     }
     const updateSearch = () => {
-      const filters=[];
-      const remaining=searchInput.value.replace(/(?:^|\s)(ap|rp|mp|keyword|source|kind|tier):(?:"([^"]+)"|(\S+))/gi, (_,key,quoted,word)=>{
-        filters.push([key.toLowerCase(),fold(quoted||word)]);
-        return " ";
-      });
-      const query=fold(remaining), tokens=query.split(" ").filter(Boolean);
+      const parsed=parseQuery(searchInput.value);
+      const query=parsed.text, tokens=query.split(" ").filter(Boolean);
       const visible=[];
       for(const entry of entries) {
         const {title,words,text,card}=entry;
-        if (!filters.every(([key,value])=>entry.facets[key]?.some(v=>fold(String(v))===value))) {
+        if (!matches(entry.facets,parsed)) {
           card.hidden=true;
           continue;
         }
@@ -351,11 +347,11 @@
       const fragment=document.createDocumentFragment();
       for(const {entry} of visible) fragment.append(entry.card);
       container.append(fragment);
-      document.querySelector("[data-search-count]").textContent = `${visible.length} result${visible.length===1?"":"s"}`;
+      document.querySelector("[data-search-count]").textContent = parsed.error || `${visible.length} result${visible.length===1?"":"s"}`;
     };
     searchInput.addEventListener("input", updateSearch);
     updateSearch();
-  }
+  });
 
   const copyCommand = async (button, command) => {
     const originalLabel = button.textContent;
