@@ -1082,8 +1082,13 @@ body[data-section="basic-actions"] input[type="number"] { font: 750 16px/1 var(-
 .home-grid a:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
 .home-grid strong { font: 900 48px/1 Arial, sans-serif; }
 .home-grid span { font: 800 16px Arial, sans-serif; }
-.home-guides { display: flex; flex-wrap: wrap; gap: 12px; padding: 40px 0 100px; }
+.home-guides { display: flex; flex-wrap: wrap; gap: 12px; padding: 40px 0; }
 .home-guides a { padding: 12px 18px; color: white; background: var(--ink); font: 800 14px Arial, sans-serif; text-decoration: none; }
+.home-resources { max-width: 780px; border-top: 1px solid var(--line); padding: 24px 0 80px; }
+.home-resources h2 { margin: 0; font-family: var(--font-heading); }
+.home-resources ul { margin-bottom: 0; padding-inline-start: 1.35em; }
+.home-resources li + li { margin-top: .5em; }
+.home-resources a { text-underline-offset: .15em; }
 
 .search-page-form { width: min(700px, 100%); }
 .search-page-form input { flex: 1; border: 2px solid var(--ink); padding: 14px; }
