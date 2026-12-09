@@ -23,7 +23,12 @@
     const hits=data.records.filter(r=>matches(r.facets,parsed) && (!parsed.text || fold(r.name).includes(parsed.text)));
     return {version:data.version,total:hits.length,results:hits.slice(offset,offset+25).map(r=>({name:r.name,url:r.url,kind:r.facets.kind[0],grants:grantFilters.length?r.facets.grants?.filter(g=>matches(g,{filters:grantFilters})):undefined,matched:Object.fromEntries(parsed.filters.map(([k])=>[k,r.facets[k]])),evidence:Object.entries(r.evidence).filter(([key])=>parsed.filters.some(([k,,v])=>fold(key)===fold(k+' '+v))).map(([,v])=>v)}))};
   },['query']);
-  tool('get_query_fields','List supported fields, their types and example queries.',{},async()=> (await records('manifest')).query);
+  tool('get_query_fields','List supported fields, types and examples, or provide a field name to discover its observed values including exact keyword, skill, source and damage names.',{field:string},async({field}={})=>{
+    const schema=(await records('manifest')).query;
+    if(!field)return schema;
+    const key=field.toLowerCase();if(!Object.hasOwn(schema.fields,key))return {error:'Unknown field',fields:Object.keys(schema.fields)};
+    return {field:key,type:schema.fields[key],values:(await records('query-values')).values[key]};
+  });
   tool('find_abilities','Find player or monster abilities by name, rules text, keyword, resource costs and granting class tier. Results include citation URLs.',
     {text:string,keyword:string,ap:{type:'integer'},rp:{type:'integer'},mp:{type:'integer'},tier:{type:'integer'},monsters:{type:'boolean'},offset:{type:'integer',minimum:0}},async args=>{
       const names=args.monsters?['monster-actions','monster-abilities']:['abilities'];

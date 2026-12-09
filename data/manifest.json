@@ -152,6 +152,7 @@
       ]
     ],
     "guide": "https://lyrian.splatpass.net/reference/query/",
-    "semantics": "AND across filters. Numeric comparisons use listed numeric values. Absent values do not match. Costs distinguish fixed, choice, variable, and unlisted. Damage and attack fields describe explicit rules mentions."
+    "semantics": "AND across filters. Numeric comparisons use listed numeric values. Absent values do not match. Costs distinguish fixed, choice, variable, and unlisted. Damage and attack fields describe explicit rules mentions.",
+    "valuesUrl": "https://lyrian.splatpass.net/data/query-values.json"
   }
 }
