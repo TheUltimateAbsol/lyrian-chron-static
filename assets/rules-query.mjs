@@ -16,7 +16,7 @@ export function parseQuery(input){
     if(['ap','rp','mp'].includes(key)&&['fixed','variable','choice','unlisted'].includes(value.toLowerCase()) && ['=','!='].includes(operator)) filters.push([key+'type',operator,fold(value)]);
     else error=key+' requires a number';
   } else if(fields[key]==='text' && !['=','!='].includes(operator)) error=key+' supports equality or inequality only';
-  else filters.push([key,operator,fields[key]==='number'?Number(value):fold(value)]);
+  else filters.push([key,operator,fields[key]==='number'?Number(value):key==='proficiency' && /^(?:wands?|channeling weapons?)$/i.test(value)?'channeling weapon':fold(value)]);
   return ' ';
  });
  return {text:fold(remaining),filters,error};

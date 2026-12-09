@@ -1,4 +1,4 @@
-import {MAIN,SUB,COMMON,SPECIAL,ARMOR,text,freshBuild,calendarDate,weekDate,lineagePool,requirements,nextClassStep,breakthroughCost,evaluateBuild,addEvent,timeline,stampPlannedLevels} from "./builder-engine.mjs";
+import {proficiencyName,MAIN,SUB,COMMON,SPECIAL,ARMOR,text,freshBuild,calendarDate,weekDate,lineagePool,requirements,nextClassStep,breakthroughCost,evaluateBuild,addEvent,timeline,stampPlannedLevels} from "./builder-engine.mjs";
 import {createRulesLoader} from './builder-rules.mjs';
 
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -126,7 +126,7 @@ function breakthroughs(){
 function choices(){
   const unique=[...new Map(sheet.grants.map(g=>[g.id,g])).values()];
   const row=g=>{
-    const a=build.allocations[g.id]||{},pending=sheet.pending.find(p=>p.id===g.id);
+    const raw=build.allocations[g.id]||{},a=g.kind==='proficiency'?{...raw,choice:proficiencyName(raw.choice)}:raw,pending=sheet.pending.find(p=>p.id===g.id);
     if(g.kind!=="skills")return `<section class="builder-benefit-choice" id="${grantAnchor(g.id)}"><h3>${esc(g.label||g.text)}</h3>${g.options.length===1?`<span class="builder-benefit-value">${esc(g.kind==='element'?'Elemental Mastery: '+g.options[0]:g.options[0])}</span>`:field(g.kind==='element'?'Elemental mastery · choose element':g.kind==='stat'?'Stat':'Choose benefit',`<select data-choice="${esc(g.id)}">${option("","Decide later (unallocated)",a.choice||'')}${g.options.map(n=>option(n,g.kind==='element'?'Elemental Mastery: '+n:n,a.choice)).join("")}</select>`)}</section>`;
     const rows=Object.entries(a).map(([key,value])=>`<div class="builder-skill-allocation"><span>${esc(key.replace(/\|expertise\|/," · "))}</span><input type="number" min="0" max="${g.count}" value="${value}" data-allocation="${esc(g.id)}" data-key="${esc(key)}" aria-label="${esc(key)} allocated points"><button data-remove-allocation="${esc(g.id)}" data-key="${esc(key)}" aria-label="Remove ${esc(key)}">×</button></div>`).join("");
     return `<section class="builder-skill-pool" id="${grantAnchor(g.id)}"><h3>${esc(g.label||g.text)} <small>${pending?.remaining??0} / ${g.count} left</small></h3>${g.label?`<details><summary>Allocation rules</summary><p>${esc(g.text)}</p></details>`:""}${rows}<form data-pool="${esc(g.id)}" class="builder-pool-form"><select name="skill" required aria-label="Skill for ${esc(g.label||g.text)}">${option('','Choose a skill…','')}${g.options.map(n=>option(n,n,"")).join("")}</select>${g.expertise||g.expertiseOnly?`<input name="expertise" placeholder="Expertise name (optional)" aria-label="Specific expertise name">`:""}<input type="number" name="points" min="1" max="${pending?.remaining||g.count}" value="1" aria-label="Points to allocate"><button disabled>Allocate</button></form></section>`;
@@ -152,7 +152,7 @@ function renderFoundations(){
 }
 function proficiencySummary(){
   const profs=[...sheet.proficiencies].filter(n=>n!=='Clan skill points').sort();
-  const weapons=profs.filter(n=>[...COMMON,...SPECIAL,'Unarmed','Gauntlets','Wands','Staves'].includes(n)),armor=profs.filter(n=>ARMOR.includes(n)),other=profs.filter(n=>!weapons.includes(n)&&!armor.includes(n));
+  const weapons=profs.filter(n=>[...COMMON,...SPECIAL,'Unarmed','Gauntlets','Staves'].includes(n)),armor=profs.filter(n=>ARMOR.includes(n)),other=profs.filter(n=>!weapons.includes(n)&&!armor.includes(n));
   const group=(title,items)=>items.length?`<section class="builder-capability-group"><h4>${title}</h4><ul>${items.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></section>`:'';
   return group('Weapons',weapons)+group('Armor & shields',armor)+group('Tools & other proficiencies',other)+group('Elemental mastery',[...sheet.elements].sort().map(n=>'Elemental Mastery: '+n))||'<p class="builder-muted">None yet</p>';
 }

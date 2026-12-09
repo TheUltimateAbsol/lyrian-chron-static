@@ -13,7 +13,7 @@ export const ALL_SKILLS = Object.values(SKILL_GROUPS).flat();
 export const MELEE = ["Small Weapons", "Polearms", "Light Swords", "Longsword", "Dueling Weapons", "Axes", "Bludgeoning Weapons", "Katana", "Heavy Blades", "Twinblade"];
 export const RANGED = ["Thrown", "Set of Missiles", "Bow", "Crossbow", "Musket", "Sling"];
 export const COMMON = [...MELEE, ...RANGED];
-export const SPECIAL = ["Pistol", "Shotgun", "Sniper Rifle", "Saboteur Thread Daggers", "Lance", "Whip", "Chainsaw", "Channeling Weapons"];
+export const SPECIAL = ["Pistol", "Shotgun", "Sniper Rifle", "Saboteur Thread Daggers", "Lance", "Whip", "Chainsaw", "Channeling Weapon"];
 export const ARMOR = ["Light Armor", "Medium Armor", "Heavy Armor", "Shields", "Greatshields"];
 export const ELEMENTS = ["Arcane", "Fire", "Water", "Wind", "Earth", "Lightning", "Frost", "Dark", "Holy"];
 export function masteredElements(raw) {
@@ -72,9 +72,10 @@ export function parseStatGrants(raw, prefix) {
   return options.map((n,i)=>({id:`${prefix}:stat:${i}`,kind:"stat",count,options:[n],text:s}));
 }
 
-const PROF_ALIASES = { "longsword":"longswords?", "polearms":"polearms?", "dueling weapons":"dueling weapons?", "pistol":"pistols?", "shotgun":"shotguns?", "bow":"bows?", "crossbow":"crossbows?", "sniper rifle":"sniper rifles?", "set of missiles":"sets? of missiles", "channeling weapons":"channeling weapons?", "shields":"(?:normal )?shields?", "greatshields":"greatshields?", "katana":"katanas?", "lance":"lances?", "light swords":"light (?:swords|blades)", "axes":"axes|axe" };
+export const proficiencyName=n=>/^(?:wands?|channeling weapons?)$/i.test(n)?'Channeling Weapon':n;
+const PROF_ALIASES = { "longsword":"longswords?", "polearms":"polearms?", "dueling weapons":"dueling weapons?", "pistol":"pistols?", "shotgun":"shotguns?", "bow":"bows?", "crossbow":"crossbows?", "sniper rifle":"sniper rifles?", "set of missiles":"sets? of missiles", "channeling weapon":"channeling weapons?|wands?", "shields":"(?:normal )?shields?", "greatshields":"greatshields?", "katana":"katanas?", "lance":"lances?", "light swords":"light (?:swords|blades)", "axes":"axes|axe" };
 function profNames(s) {
-  return [...COMMON,...SPECIAL,...ARMOR,"Wands","Staves","Pickaxe","Scythe","Sickle","Hori","Giant Scissors","Unarmed","Cannons","Aetherie Sensory Station","Artificer's Multitool","Alchemist's Alembic","Smith's Hammer"].filter(n => new RegExp(`\\b(?:${PROF_ALIASES[n.toLowerCase()]||n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})\\b`,"i").test(s));
+  return [...COMMON,...SPECIAL,...ARMOR,"Staves","Pickaxe","Scythe","Sickle","Hori","Giant Scissors","Unarmed","Cannons","Aetherie Sensory Station","Artificer's Multitool","Alchemist's Alembic","Smith's Hammer"].filter(n => new RegExp(`\\b(?:${PROF_ALIASES[n.toLowerCase()]||n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})\\b`,"i").test(s));
 }
 export function parseProficiencies(raw,prefix) {
   const s=text(raw), grants=[];
@@ -82,6 +83,7 @@ export function parseProficiencies(raw,prefix) {
   if (/does not count.*class requirements/i.test(s)) return grants;
   for(const [i,sentence] of s.split(/(?<=[.!])\s+/).entries()) {
     if (!/proficien|unarmed attack damage is treated/i.test(sentence)) continue;
+    if (/proficient (?:in|with) this wand/i.test(sentence)) continue;
     const named=profNames(sentence);
     const add=(opts,count=1)=>grants.push({id:`${prefix}:prof:${i}:${grants.length}`,kind:"proficiency",options:opts,count,text:sentence});
     if (/unarmed attack damage/i.test(sentence)) {add(["Unarmed"]);add(["Gauntlets"]);continue;}
@@ -104,7 +106,7 @@ const PROF_CHOICES = {
   adventurer:{fixed:[],picks:[COMMON,[...COMMON,...SPECIAL],ARMOR]},
   fighter:{fixed:["Light Armor","Medium Armor","Shields"],picks:[COMMON,COMMON,COMMON,COMMON,COMMON]},
   ranger:{fixed:["Light Armor","Medium Armor"],picks:[RANGED,MELEE]},
-  acolyte:{fixed:["Light Armor","Shields"],picks:[[...COMMON,"Wands","Staves"]]},
+  acolyte:{fixed:["Light Armor","Shields"],picks:[[...COMMON,"Channeling Weapon","Staves"]]},
   cultivator:{fixed:["Light Armor","Light Swords","Unarmed","Gauntlets"],picks:[[...COMMON,...SPECIAL]]},
   rogue:{fixed:["Light Armor"],picks:[["Small Weapons","Light Swords","Dueling Weapons","Set of Missiles"]]},
   cavalier:{fixed:["Polearms","Lance","Light Armor","Shields"],picks:[COMMON]},
@@ -151,7 +153,7 @@ function applyGrant(g,s,build) {
   s.grants.push(g);
   const allocation=build.allocations[g.id]||{};
   if(["stat","proficiency","element","choice"].includes(g.kind)) {
-    const chosen=g.options.length===1?g.options[0]:allocation.choice;
+    const chosen=g.options.length===1?g.options[0]:g.kind==="proficiency"?proficiencyName(allocation.choice):allocation.choice;
     if(!g.options.includes(chosen)){s.pending.push(g);return;}
     if(g.kind==="stat")s.stats[chosen]+=g.count;
     else if(g.kind==="element")s.elements.add(chosen);
@@ -295,7 +297,7 @@ function requirementResult(raw,s,build,data,isCreation) {
   replace(/(?:be |are |must be )?proficien(?:t|cy) (?:in|with) (?:at least )?(?:1|one|any) (?:two handed )?melee weapon/g,()=>[...s.proficiencies].some(p=>MELEE.includes(p)||["Unarmed","Lance","Whip"].includes(p)));
   replace(/(?:be |are |must be )?proficien(?:t|cy) (?:in|with) (?:at least )?(?:1|one|a) weapon/g,()=>[...s.proficiencies].some(p=>COMMON.concat(SPECIAL).includes(p)));
   for(const p of [...COMMON,...SPECIAL,...ARMOR].sort((a,b)=>b.length-a.length)){
-    const n=norm(p),alias=p==="Thrown"?"throwing weapons":n;
+    const n=norm(p),alias=p==="Thrown"?"throwing weapons":p==="Channeling Weapon"?"channeling weapons?|wands?":n;
     replace(new RegExp(`\\b(?:${n}|${alias})\\b`,"g"),()=>s.proficiencies.has(p));
   }
   const raceNames=[...data.races.map(x=>x.name),...data.ancestries.map(x=>x.name)].sort((a,b)=>b.length-a.length);
