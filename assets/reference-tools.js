@@ -20,8 +20,8 @@
     const parsed=parseQuery(query);
     if(parsed.error)return {error:parsed.error};
     const grantFilters=parsed.filters.filter(f=>f[0].startsWith('grant.')).map(([k,...rest])=>[k.slice(6),...rest]);
-    const hits=data.records.filter(r=>matches(r.facets,parsed) && (!parsed.text || fold(r.name).includes(parsed.text)));
-    return {version:data.version,total:hits.length,results:hits.slice(offset,offset+25).map(r=>({name:r.name,url:r.url,kind:r.facets.kind[0],grants:grantFilters.length?r.facets.grants?.filter(g=>matches(g,{filters:grantFilters})):undefined,matched:Object.fromEntries(parsed.filters.map(([k])=>[k,r.facets[k]])),evidence:Object.entries(r.evidence).filter(([key])=>parsed.filters.some(([k,,v])=>fold(key)===fold(k+' '+v))).map(([,v])=>v)}))};
+    const hits=data.records.filter(r=>matches(r.facets,parsed) && (!parsed.text || fold(r.name).includes(parsed.text) || (r.rules && parsed.text.split(' ').every(t=>fold(r.rules).includes(t)))));
+    return {version:data.version,total:hits.length,results:hits.slice(offset,offset+25).map(r=>({name:r.name,url:r.url,kind:r.facets.kind[0],rules:r.rules,grants:grantFilters.length?r.facets.grants?.filter(g=>matches(g,{filters:grantFilters})):undefined,matched:Object.fromEntries(parsed.filters.map(([k])=>[k,r.facets[k]])),evidence:Object.entries(r.evidence).filter(([key])=>parsed.filters.some(([k,,v])=>fold(key)===fold(k+' '+v))).map(([,v])=>v)}))};
   },['query']);
   tool('get_query_fields','List supported fields, types and examples, or provide a field name to discover its observed values including exact keyword, skill, source and damage names.',{field:string},async({field}={})=>{
     const schema=(await records('manifest')).query;
@@ -29,6 +29,11 @@
     const key=field.toLowerCase();if(!Object.hasOwn(schema.fields,key))return {error:'Unknown field',fields:Object.keys(schema.fields)};
     return {field:key,type:schema.fields[key],values:(await records('query-values')).values[key]};
   });
+  tool('check_equipment_plan','Check an item and selected option URLs from the equipment-options collection. Returns slot conflicts, missing alloy and prerequisite mods, unresolved conditions, and source links. A pass still requires review of the cited rules.',{item_url:string,option_urls:{type:'array',items:string},attachment_urls:{type:'array',items:string}},async({item_url,option_urls,attachment_urls})=>{
+    const [{checkEquipmentPlan},items,opts,manifest]=await Promise.all([import('/assets/equipment-check.mjs'),records('items'),records('equipment-options'),records('manifest')]);
+    const item=items.records.find(r=>r.url===item_url);if(!item)return {error:'Supply a canonical item URL.'};
+    return checkEquipmentPlan(item,opts.records,option_urls,manifest.query.crafting.limits,attachment_urls);
+  },['item_url','option_urls']);
   tool('find_abilities','Find player or monster abilities by name, rules text, keyword, resource costs and granting class tier. Results include citation URLs.',
     {text:string,keyword:string,ap:{type:'integer'},rp:{type:'integer'},mp:{type:'integer'},tier:{type:'integer'},monsters:{type:'boolean'},offset:{type:'integer',minimum:0}},async args=>{
       const names=args.monsters?['monster-actions','monster-abilities']:['abilities'];

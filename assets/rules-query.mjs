@@ -1,9 +1,9 @@
 // The build, browser search, and optional agent tool share this field contract.
-const numeric='ap rp mp tier level rangeft difficulty xp clim burden hp'.split(' ');
-const categorical='kind keyword source attack damage deals heart soul skill skill1 skill3 role primaryrole secondaryrole lineage itemtype subtype monstertype danger range aptype rptype mptype'.split(' ');
+const numeric='ap rp mp tier level rangeft difficulty xp clim burden hp points cslots units polarityunits'.split(' ');
+const categorical='kind keyword source attack damage deals heart soul skill skill1 skill3 role primaryrole secondaryrole lineage itemtype subtype monstertype danger range aptype rptype mptype slot mod weapon proficiency discipline material modsource conversion polarity requiresmod attachment countsas'.split(' ');
 export const fields=Object.fromEntries([...numeric.map(k=>[k,'number']),...categorical.map(k=>[k,'text'])]);
 for(const k of ['attack','damage','deals','keyword','ap','rp','mp','level'])fields['grant.'+k]=fields[k];
-const aliases={type:'kind',keywords:'keyword',skills:'skill',hearts:'heart',souls:'soul',damagetype:'damage',attacktype:'attack',classlevel:'level',rangetype:'range',exp:'xp'};
+const aliases={cp:'points',equipment:'weapon',modslot:'slot',craftpoints:'points',type:'kind',keywords:'keyword',skills:'skill',hearts:'heart',souls:'soul',damagetype:'damage',attacktype:'attack',classlevel:'level',rangetype:'range',exp:'xp'};
 export const fold=value=>String(value??'').toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export function parseQuery(input){
  const filters=[];let error='';
@@ -55,5 +55,8 @@ export const examples=[
  ['Which monsters have more than 50 HP?','kind:Monster hp>50'],
  ['Which tier 1 classes grant an Encounter Start ability?','kind:Class tier=1 grant.keyword:"Encounter Start"'],
  ['Which sub-races grant a feature mentioning Light attacks?','kind:"Sub-race" grant.attack:Light'],
+ ['Which B mods are available to a one-handed katana for at most 30 crafting points?','kind:"Equipment mod" weapon:"Katana (One-Handed)" slot:B points<=30'],
+ ['Which Artifice parts provide at least three C slots?','kind:"Crafting material" cslots>=3'],
+ ['Which weapons or tools list the Burning Weapon alloy mod?','kind:Item mod:"Burning Weapon"'],
  ['Which standard weapon items cost at most 1,000 Clim?','subtype:Weapon clim<=1000']
 ];

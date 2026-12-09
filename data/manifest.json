@@ -14,6 +14,14 @@
       "url": "https://lyrian.splatpass.net/data/abilities.json",
       "count": 1155
     },
+    "weapon-proficiencies": {
+      "url": "https://lyrian.splatpass.net/data/weapon-proficiencies.json",
+      "count": 34
+    },
+    "equipment-options": {
+      "url": "https://lyrian.splatpass.net/data/equipment-options.json",
+      "count": 601
+    },
     "items": {
       "url": "https://lyrian.splatpass.net/data/items.json",
       "count": 208
@@ -57,6 +65,10 @@
       "clim": "number",
       "burden": "number",
       "hp": "number",
+      "points": "number",
+      "cslots": "number",
+      "units": "number",
+      "polarityunits": "number",
       "kind": "text",
       "keyword": "text",
       "source": "text",
@@ -80,6 +92,18 @@
       "aptype": "text",
       "rptype": "text",
       "mptype": "text",
+      "slot": "text",
+      "mod": "text",
+      "weapon": "text",
+      "proficiency": "text",
+      "discipline": "text",
+      "material": "text",
+      "modsource": "text",
+      "conversion": "text",
+      "polarity": "text",
+      "requiresmod": "text",
+      "attachment": "text",
+      "countsas": "text",
       "grant.attack": "text",
       "grant.damage": "text",
       "grant.deals": "text",
@@ -147,12 +171,37 @@
         "kind:\"Sub-race\" grant.attack:Light"
       ],
       [
+        "Which B mods are available to a one-handed katana for at most 30 crafting points?",
+        "kind:\"Equipment mod\" weapon:\"Katana (One-Handed)\" slot:B points<=30"
+      ],
+      [
+        "Which Artifice parts provide at least three C slots?",
+        "kind:\"Crafting material\" cslots>=3"
+      ],
+      [
+        "Which weapons or tools list the Burning Weapon alloy mod?",
+        "kind:Item mod:\"Burning Weapon\""
+      ],
+      [
         "Which standard weapon items cost at most 1,000 Clim?",
         "subtype:Weapon clim<=1000"
       ]
     ],
     "guide": "https://lyrian.splatpass.net/reference/query/",
     "semantics": "AND across filters. Numeric comparisons use listed numeric values. Absent values do not match. Costs distinguish fixed, choice, variable, and unlisted. Damage and attack fields describe explicit rules mentions.",
+    "crafting": {
+      "guide": "https://lyrian.splatpass.net/reference/weapon-crafting/",
+      "limits": {
+        "A": 1,
+        "B": 1,
+        "Frame": 1,
+        "Base material": 1,
+        "Special material": 1
+      },
+      "options": "https://lyrian.splatpass.net/data/equipment-options.json",
+      "proficiencies": "https://lyrian.splatpass.net/data/weapon-proficiencies.json",
+      "notes": "Slot caps apply only to supported items. Check targets, conditions, listed costs, crafter features and material. Regular artifice C capacity is determined by the parts schedule."
+    },
     "valuesUrl": "https://lyrian.splatpass.net/data/query-values.json"
   }
 }

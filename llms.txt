@@ -3,6 +3,7 @@
 > Fan reference for Angel’s Sword RPG, rules version 0.13.3.
 
 ## Lookup
+- [Weapon crafting and mod limits](https://lyrian.splatpass.net/reference/weapon-crafting/): Item-specific and universal options, materials, proficiencies and Artifice rules.
 - [Query guide and worked questions](https://lyrian.splatpass.net/reference/query/): Comparison operators, field types and examples.
 - [Rules lookup](https://lyrian.splatpass.net/reference/): Cost tables, class tiers and unlock paths.
 - [JSON manifest](https://lyrian.splatpass.net/data/manifest.json): Typed costs and canonical URLs for exact queries.
