@@ -39,7 +39,19 @@ function restore(){
   }catch{status('Saved characters could not be read. You can import the sheets again.');}
 }
 const current=()=>characters.find(c=>c.id===selected);
-function showErrors(errors){const el=$('viewer-import-errors');el.hidden=!errors.length;el.innerHTML=errors.map(x=>`<li>${esc(x)}</li>`).join('');}
+function issueSummary(count, label) {
+  return `${count} import ${label}${count === 1 ? '' : 's'}`;
+}
+function issueList(issues) {
+  return issues.map(issue => `<li>${esc(issue)}</li>`).join('');
+}
+function showErrors(errors) {
+  const notice = $('viewer-import-errors');
+  notice.open = false;
+  notice.hidden = !errors.length;
+  $('viewer-import-error-summary').textContent = issueSummary(errors.length, 'error');
+  $('viewer-import-error-list').innerHTML = issueList(errors);
+}
 function saveCharacter(facts,{select=true}={}){
   const old=characters.find(c=>facts.spreadsheetId&&c.spreadsheetId===facts.spreadsheetId);
   const item={...facts,id:old?.id||uid()};
@@ -71,7 +83,7 @@ function render(){
   const lineage=[r?previewLink(r):esc(f.race),a?previewLink(a):esc(f.subrace)].filter(Boolean).join(' · ');
   const date=new Date(f.readAt),time=Number.isNaN(date.valueOf())?'Unknown':date.toLocaleString();
   panel.innerHTML=`<header class="viewer-character-heading"><div><h2>${esc(f.name)}</h2><p class="viewer-lineage">${lineage}</p><div class="viewer-character-meta">Read ${esc(time)}${f.localEdits?' · Local corrections applied':''} · Manual ${esc(data.version)}${f.spiritCore!==null?' · '+esc(f.spiritCore)+' SC':''}</div></div><div class="viewer-actions">${f.sourceURL?`<a href="${esc(f.sourceURL)}" target="_blank" rel="noopener noreferrer">Open sheet ↗</a><button type="button" data-refresh-character${busy?' disabled':''}>Refresh</button>`:''}<button type="button" data-remove-character>Remove</button></div></header>
-  ${resolved.issues.length?`<ul class="viewer-issues">${resolved.issues.map(i=>`<li>${esc(i)}</li>`).join('')}<li><a href="#viewer-review" data-open-review>Review this import</a></li></ul>`:''}
+  ${resolved.issues.length?`<details class="viewer-import-notice"><summary>${issueSummary(resolved.issues.length, 'warning')}</summary><ul>${issueList(resolved.issues)}</ul><p><a href="#viewer-review" data-open-review>Review this import</a></p></details>`:''}
   <div class="viewer-class-list">${resolved.classes.map(c=>previewLink(c.record,`${c.record.name} · L${c.level}`)+(c.inferred?`<small>from ${esc(c.origin)}</small>`:'')).join('')||'<p>No recognized class levels.</p>'}</div>
   <div class="viewer-stats">${statGroup('Main stats',MAIN,f.stats.main)}${statGroup('Sub-stats',SUB,f.stats.sub)}${statGroup('Combat',COMBAT_STATS,f.stats.combat)}</div><p class="viewer-note">Stats are the values reported on Core, including its equipment or conditional adjustments. They are not recalculated from classes. Missing fields are omitted.</p>
   ${review(f)}<div class="viewer-section-heading"><h2>Abilities</h2></div><div class="viewer-ability-tools"><label>Search owned abilities<input id="viewer-ability-search" type="search" placeholder="Name, keyword or rules text" value="${esc(filterText)}"></label><label>Source<select id="viewer-ability-source"><option value="">All sources</option><option value="race">Race &amp; sub-race</option><option value="class">Classes</option><option value="breakthrough">Breakthroughs</option>${resolved.classes.map(c=>`<option value="class:${esc(c.record.classId)}">${esc(c.record.name)}</option>`).join('')}</select></label><label>Ability view<select id="viewer-card-view"><option value="auto">Automatic</option><option value="compact">Compact</option><option value="expanded">Expanded</option></select><small>Automatic: compact desktop, expanded mobile.</small></label></div><p class="viewer-ability-count" id="viewer-ability-count" role="status"></p><div id="viewer-ability-deck" class="viewer-ability-deck class-detail-abilities"></div>`;
