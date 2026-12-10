@@ -58,14 +58,31 @@ function saveCharacter(facts,{select=true}={}){
   if(old)characters[characters.indexOf(old)]=item;else characters.push(item);
   if(select)selected=item.id;persist();
 }
-function library(){
-  $('viewer-library').hidden=!characters.length;
-  $('viewer-share').disabled=busy||!characters.some(c=>c.sourceURL);
-  $('viewer-share-output').hidden=true;
-  $('viewer-characters').innerHTML=characters.map(c=>{
-    const r=matchNamed(data.races,c.race),a=matchNamed(data.ancestries,c.subrace),image=a?.imageUrl||r?.imageUrl;
-    return `<button type="button" class="viewer-character-choice" data-select-character="${esc(c.id)}" aria-pressed="${c.id===selected}">${image?`<img src="${esc(image)}" alt="" loading="lazy">`:''}<span><strong>${esc(c.name)}</strong><small>${esc([c.race,c.subrace].filter(Boolean).join(' · '))}</small><small>${c.classes.length} class${c.classes.length===1?'':'es'}</small></span></button>`;
+function classBadges(classes) {
+  if (!classes.length) return '<small>No recognized classes</small>';
+  return `<span class="viewer-character-classes">${classes.map(({record}) => {
+    const role = record.role1 || '';
+    return `<small class="viewer-class-badge" data-role="${esc(normalizeName(role))}"${role ? ` title="${esc(role)}"` : ''}>${esc(record.name)}</small>`;
+  }).join('')}</span>`;
+}
+function library() {
+  $('viewer-library').hidden = !characters.length;
+  $('viewer-share').disabled = busy || !characters.some(c => c.sourceURL);
+  $('viewer-share-output').hidden = true;
+  let activeCharacter;
+  $('viewer-characters').innerHTML = characters.map(character => {
+    const details = resolveCharacter(character, data);
+    const active = character.id === selected;
+    if (active) activeCharacter = details;
+    const ancestry = matchNamed(data.ancestries, character.subrace);
+    const image = ancestry?.imageUrl || details.race?.imageUrl;
+    const lineage = [character.race, character.subrace].filter(Boolean).join(' · ');
+    return `<button type="button" class="viewer-character-choice" data-select-character="${esc(character.id)}" aria-pressed="${active}">
+      ${image ? `<img src="${esc(image)}" alt="" loading="lazy">` : ''}
+      <span class="viewer-character-label"><strong>${esc(character.name)}</strong><small>${esc(lineage)}</small>${classBadges(details.classes)}</span>
+    </button>`;
   }).join('');
+  return activeCharacter;
 }
 function statGroup(title,fields,values){return `<section class="viewer-stat-group"><h3>${title}</h3><dl>${fields.filter(f=>Object.hasOwn(values||{},f)).map(f=>`<dt>${esc(f)}</dt><dd>${esc(values[f])}${f==='Speed'?' ft':''}</dd>`).join('')||'<dt>Not reported</dt><dd>—</dd>'}</dl></section>`;}
 function classEdit(row={name:'',level:1}){
@@ -76,9 +93,8 @@ function review(f){
   return `<details class="viewer-review" id="viewer-review"><summary>Review import${f.localEdits?' · locally corrected':''}</summary><form id="viewer-review-form"><p class="viewer-note">Correct names or levels here if a custom layout could not be read. These changes affect this browser’s copy only. Refreshing the sheet replaces them. Stats remain as reported on Core.</p><div class="viewer-review-grid"><label>Character name<input name="name" maxlength="150" value="${esc(f.name)}" required></label><label>Primary race<select name="race">${options(byName(data.races),f.race)}</select></label><label>Sub-race<select name="subrace">${options(byName(data.ancestries),matchNamed(data.ancestries,f.subrace)?.name||'', 'No sub-race / use clan below')}</select></label><label>Demon clan<select name="clan"><option value="">No demon clan</option>${Object.entries(CLAN_NAMES).map(([key,name])=>`<option value="${key}"${normalizeName(f.subrace)===normalizeName(name)?' selected':''}>${esc(name)}</option>`).join('')}</select></label><label>Mixed House · second clan<select name="extra-clan"><option value="">No second clan</option>${Object.entries(CLAN_NAMES).map(([key,name])=>`<option value="${key}"${(f.extraClans||[]).some(x=>normalizeName(x)===normalizeName(name)||x===key)?' selected':''}>${esc(name)}</option>`).join('')}</select></label></div><h3>Class levels</h3><div id="viewer-edit-classes">${f.classes.map(classEdit).join('')}</div><button type="button" class="viewer-add-row" data-add-class>+ Class</button><h3>Breakthroughs</h3><div id="viewer-edit-breakthroughs">${f.breakthroughs.map(btEdit).join('')}</div><button type="button" class="viewer-add-row" data-add-breakthrough>+ Breakthrough</button><footer><button type="submit" class="viewer-primary">Apply local corrections</button></footer></form></details>`;
 }
 function render(){
-  library();const f=current(),panel=$('viewer-character');panel.hidden=!f;
+  resolved=library();const f=current(),panel=$('viewer-character');panel.hidden=!f;
   if(!f){observer?.disconnect();panel.replaceChildren();return;}
-  resolved=resolveCharacter(f,data);
   const r=resolved.race,a=resolved.ancestry;
   const lineage=[r?previewLink(r):esc(f.race),a?previewLink(a):esc(f.subrace)].filter(Boolean).join(' · ');
   const date=new Date(f.readAt),time=Number.isNaN(date.valueOf())?'Unknown':date.toLocaleString();
