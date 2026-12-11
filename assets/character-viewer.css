@@ -111,6 +111,25 @@
 .viewer-compact-link .ability-cost b { font-size: 13px; }
 .viewer-ability-deck[data-view="compact"] .viewer-sources { padding: 5px 15px; gap: 4px 6px; font-size: 12px; }
 .viewer-ability-deck[data-view="compact"] .viewer-sources a { padding: 1px 7px; }
+.viewer-compact-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 5px 15px;
+  border-top: 1px solid #dcd3e6;
+  background: #f1edf5;
+  color: #4f3a63;
+  font: 500 12px/1.5 var(--font-ui, sans-serif);
+}
+.viewer-keyword-badge {
+  padding: 1px 7px;
+  border: 1px solid #d4c6e0;
+  border-radius: 20px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
 .is-breakthrough .viewer-compact-link { border-left-color: var(--breakthrough); }
 .sidebar-featured .sidebar-viewer { background: #c7dfe9; }
 @media(max-width:1100px) { .viewer-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .viewer-stat-group:last-child { grid-column: 1 / -1; } .viewer-ability-tools { grid-template-columns: repeat(2,minmax(0,1fr)); } .viewer-ability-tools>label:first-child { grid-column: 1 / -1; } }

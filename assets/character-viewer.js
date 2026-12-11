@@ -1,6 +1,6 @@
 import {MAIN,SUB} from './builder-engine.mjs';
 import {CLAN_NAMES,COMBAT_STATS,fetchCharacterSheet,parseCSV,parseCore,resolveCharacter,normalizeName,matchNamed} from './character-sheet-model.mjs';
-import {resolveCardView,compactAbilityCard,groupOwnedAbilities} from './character-viewer-cards.mjs';
+import {resolveCardView,compactAbilityCard,compactAbilityKeywords,groupOwnedAbilities} from './character-viewer-cards.mjs';
 import {createViewerShareLink,parseViewerShareLink,sharedSheetPlan,sharedCharacterSelection,readMissingSharedSheets} from './character-viewer-share.mjs';
 
 const root=document.querySelector('.character-viewer-page');
@@ -150,7 +150,7 @@ function renderDeck(){
     let content;
     if(view==='compact'){
       const preview=document.createElement('template');preview.innerHTML=c.record.previewHtml||'';
-      content=compactAbilityCard(c,preview.content.querySelector('.ability-costs')?.outerHTML||'')+sources;
+      content=compactAbilityCard(c,preview.content.querySelector('.ability-costs')?.outerHTML||'')+sources+compactAbilityKeywords(c.record);
     }else content=sources+`<div class="viewer-rule-loading" aria-busy="true"><h3>${previewLink(c.record)}</h3><p>Loading full rules…</p></div>`;
     return `<section class="viewer-owned-ability${c.kind==='breakthrough'?' is-breakthrough':''}" data-rule-index="${i}">${content}</section>`;
   }).join('')}</div></section>`).join('')||'<p>No matching owned abilities. Review the import or clear the filters.</p>';

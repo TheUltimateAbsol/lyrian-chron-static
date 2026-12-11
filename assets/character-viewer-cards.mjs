@@ -21,3 +21,11 @@ export function compactAbilityCard(card,costsHtml=''){
   const r=card.record;
   return `<a href="${esc(r.url)}" class="viewer-compact-link${r.previewHtml?' ability-preview-link':''}"${r.previewHtml?` data-ability-preview="${esc(r.previewHtml)}"`:''}><h3>${esc(r.name)}</h3><div class="viewer-compact-facts">${r.range?`<span class="viewer-compact-range">${esc(r.range)}</span>`:''}${costsHtml}</div></a>`;
 }
+
+export function compactAbilityKeywords(record) {
+  const keywords = String(record.keywords || '').split(',')
+    .map(keyword => keyword.trim())
+    .filter(keyword => keyword && keyword !== '-');
+  if (!keywords.length) return '';
+  return `<div class="viewer-compact-keywords"><span>Keywords</span>${keywords.map(keyword => `<span class="viewer-keyword-badge">${esc(keyword)}</span>`).join('')}</div>`;
+}
