@@ -60,7 +60,8 @@ function saveCharacter(facts,{select=true}={}){
 }
 function classBadges(classes) {
   if (!classes.length) return '<small>No recognized classes</small>';
-  return `<span class="viewer-character-classes">${classes.map(({record, level}) => {
+  const sortedClasses = [...classes].sort((a, b) => b.level - a.level);
+  return `<span class="viewer-character-classes">${sortedClasses.map(({record, level}) => {
     const role = record.role1 || '';
     return `<small class="viewer-class-badge" data-role="${esc(normalizeName(role))}"${role ? ` title="${esc(role)}"` : ''}>${esc(record.name)} · Lv&nbsp;${esc(level)}</small>`;
   }).join('')}</span>`;
