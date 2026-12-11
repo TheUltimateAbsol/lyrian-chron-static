@@ -19,7 +19,7 @@ export function sharedCharacterSelection(shared,characters,selected,{preserveSel
   if(preferred)return preferred.id;
   if(current&&ids.has(sheetId(current)))return selected;
   for(const ref of references){const match=characters.find(c=>sheetId(c)===ref.id);if(match)return match.id;}
-  return selected;
+  return '';
 }
 
 // Read only missing references. Do not select tabs, render panels or overwrite

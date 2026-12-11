@@ -68,6 +68,7 @@ function classBadges(classes) {
 function library() {
   $('viewer-library').hidden = !characters.length;
   $('viewer-share').disabled = busy || !characters.some(c => c.sourceURL);
+  $('viewer-clear').disabled = busy || !characters.length;
   $('viewer-share-output').hidden = true;
   let activeCharacter;
   $('viewer-characters').innerHTML = characters.map(character => {
@@ -159,7 +160,7 @@ function renderDeck(){
   deck.querySelectorAll('[data-rule-index]').forEach(el=>{if(observer)observer.observe(el);else queueRule(el.querySelector('.viewer-rule-loading'),cards[Number(el.dataset.ruleIndex)],version);});
   deck.querySelectorAll('[data-rule-index]').forEach(el=>el.addEventListener('click',event=>{if(event.target.closest('[data-retry-rule]'))queueRule(el.lastElementChild,cards[Number(el.dataset.ruleIndex)],version);}));
 }
-function setBusy(value){busy=value;$('viewer-import').querySelector('button').disabled=value;$('viewer-csv').disabled=value;$('viewer-share').disabled=value||!characters.some(c=>c.sourceURL);root.querySelectorAll('[data-refresh-character]').forEach(el=>el.disabled=value);if(!value&&pendingSharedLink){pendingSharedLink=false;queueMicrotask(()=>void loadSharedLink());}}
+function setBusy(value){busy=value;$('viewer-import').querySelector('button').disabled=value;$('viewer-csv').disabled=value;$('viewer-clear').disabled=value||!characters.length;$('viewer-share').disabled=value||!characters.some(c=>c.sourceURL);root.querySelectorAll('[data-refresh-character]').forEach(el=>el.disabled=value);if(!value&&pendingSharedLink){pendingSharedLink=false;queueMicrotask(()=>void loadSharedLink());}}
 async function importSheets(links){
   if(busy||!data)return;setBusy(true);showErrors([]);
   const errors=[];let count=0;
@@ -170,12 +171,32 @@ async function importSheets(links){
   }
   setBusy(false);render();showErrors(errors);status(`${count} sheet${count===1?'':'s'} loaded.${errors.length?' '+errors.length+' could not be read.':''}`);if(count)$('viewer-urls').value='';
 }
-async function loadSharedLink({preserveSelection=false}={}){
+async function loadSharedLink({preserveSelection=false,initial=false}={}){
   if(busy){pendingSharedLink=true;return;}
   const shared=parseViewerShareLink(location.href);if(!shared.hasSharedSheets)return;
-  const cachedSelection=sharedCharacterSelection(shared,characters,selected,{preserveSelection});
-  if(cachedSelection!==selected){selected=cachedSelection;persist();render();}
-  const missingCount=sharedSheetPlan(shared,characters).missing.length;
+  if (!shared.links.length) {
+    sharedProgress(0,0,'');
+    showErrors(shared.errors);
+    status('This share link has no valid sheet references.');
+    return;
+  }
+
+  const {cached,missing}=sharedSheetPlan(shared,characters);
+  const cachedSelection=sharedCharacterSelection(shared,cached,selected,{preserveSelection});
+  const libraryChanged=characters.length!==cached.length || characters.some((character,index)=>character!==cached[index]);
+  const selectionChanged=cachedSelection!==selected;
+  characters=cached;
+  selected=cachedSelection;
+  if (selectionChanged) {
+    filterText='';
+    filterSource='';
+  }
+  if (libraryChanged || selectionChanged) {
+    persist();
+  }
+  if (initial || selectionChanged) render();
+  else if (libraryChanged) library();
+  const missingCount=missing.length;
   if(!missingCount){
     sharedProgress(0,0,'');
     showErrors(shared.errors);status('Shared characters restored from saved copies. Use Refresh to read updated sheet values.');return;
@@ -193,7 +214,11 @@ async function loadSharedLink({preserveSelection=false}={}){
   setBusy(false);
   // Cached panels have not changed. Updating just the character list preserves
   // the visible ability cards, filters, keyboard focus and scroll position.
-  if(selected!==selectedBefore)render();else if(result.loaded.length)library();
+  if(selected!==selectedBefore){
+    filterText='';
+    filterSource='';
+    render();
+  }else if(result.loaded.length)library();
   sharedProgress(0,0,'');
   showErrors(result.errors);status(`${result.cached.length} saved character${result.cached.length===1?'':'s'} reused; ${result.loaded.length} new sheet${result.loaded.length===1?'':'s'} loaded.${result.errors.length?' '+result.errors.length+' could not be read.':''} Use Refresh to read updated sheet values.`);
 }
@@ -211,11 +236,30 @@ $('viewer-csv').addEventListener('change',async event=>{
 });
 root.addEventListener('click',async event=>{
   const target=event.target.closest('button,a');if(!target||!data)return;
+  if(target.hasAttribute('data-clear-characters')){
+    if(busy||!characters.length||!confirm('Clear all characters and local corrections saved in this browser?'))return;
+    characters=[];
+    selected='';
+    filterText='';
+    filterSource='';
+    selectionRevision++;
+    if(parseViewerShareLink(location.href).hasSharedSheets){
+      const url=new URL(location.href);
+      url.hash='';
+      history.replaceState(history.state,'',url);
+    }
+    persist();
+    showErrors([]);
+    render();
+    status('All saved characters cleared.');
+    $('viewer-urls').focus();
+    return;
+  }
   if(target.hasAttribute('data-share-characters')){
     try{
       const share=createViewerShareLink(characters,{baseURL:location.href,selectedId:selected});
       $('viewer-share-link').value=share.url;$('viewer-share-output').hidden=false;
-      $('viewer-share-note').textContent=`Opens ${share.count} linked character${share.count===1?'':'s'} automatically. Includes source sheet links, not local corrections.${share.omitted?' '+share.omitted+' local CSV import'+(share.omitted===1?' is':'s are')+' excluded.':''} Sheets must remain readable without signing in.`;
+      $('viewer-share-note').textContent=`Opens ${share.count} linked character${share.count===1?'':'s'} automatically and replaces the current character list. Saved copies of matching sheets are reused. Includes source sheet links, not local corrections.${share.omitted?' '+share.omitted+' local CSV import'+(share.omitted===1?' is':'s are')+' excluded.':''} Sheets must remain readable without signing in.`;
       try{await navigator.clipboard.writeText(share.url);status('Share link copied. Opening it loads all linked characters automatically.');}
       catch{$('viewer-share-link').focus();$('viewer-share-link').select();status('Your browser could not copy automatically. Copy the selected share link.');}
     }catch(error){status(error.message);}
@@ -261,9 +305,12 @@ async function init(){
     const missingCount=shared.hasSharedSheets?sharedSheetPlan(shared,characters).missing.length:0;
     if(missingCount)sharedProgress(0,missingCount,'Preparing manual data…');
     const response=await fetch('/assets/builder-data.json',{cache:'no-cache'});if(!response.ok)throw Error('Rules unavailable');data=await response.json();
-    if(shared.hasSharedSheets){const next=sharedCharacterSelection(shared,characters,selected,{preserveSelection:true});if(next!==selected){selected=next;persist();}}
-    render();status(characters.length?'Saved characters restored. Refresh a sheet to read its latest values.':'Paste sheet links to get started. No source sheets will be edited.');
-    await loadSharedLink({preserveSelection:true});
+    const hasValidShare=parseViewerShareLink(location.href).links.length>0;
+    if(!hasValidShare){
+      render();
+      status(characters.length?'Saved characters restored. Refresh a sheet to read its latest values.':'Paste sheet links to get started. No source sheets will be edited.');
+    }
+    await loadSharedLink({preserveSelection:true,initial:hasValidShare});
   }catch{sharedProgress(0,0,'');status('The manual data could not be loaded. Reload the page to try again.');$('viewer-import').querySelector('button').disabled=true;}
 }
 void init();
