@@ -1460,9 +1460,10 @@ footer a { color: var(--gold); }
 .item-catalog-note > :first-child { margin-top: 0; }
 .item-catalog-note > :last-child { margin-bottom: 0; }
 
-.item-catalog-list > :is(ul, ol) > li:has(> ul) {
+.item-catalog-list :is(li > strong:has(+ .item-catalog-badges), li:has(> ul) > strong:first-child) {
+  display: block;
   color: var(--ink);
-  font: 850 15px/1.35 var(--font-heading);
+  font: 850 clamp(18px, 2vw, 21px)/1.25 var(--font-heading);
 }
 .item-catalog-list li > ul {
   margin: 8px 0 0;
@@ -1471,7 +1472,7 @@ footer a { color: var(--gold); }
 }
 .item-catalog-list li > ul > li {
   color: light-dark(#4f4a42, var(--muted));
-  font: 400 15px/1.45 var(--font-reading);
+  font: 400 14px/1.5 var(--font-reading);
 }
 .item-catalog-list li > ul > li > strong {
   display: inline;
@@ -1481,7 +1482,7 @@ footer a { color: var(--gold); }
 .item-catalog-list > ol { margin: 0; padding: 0; list-style-position: inside; }
 .item-catalog-section .item-catalog-subheading {
   margin: 0; padding: 0; background: none; color: var(--ink);
-  font-size: 14px; letter-spacing: 0; text-transform: none;
+  font-size: 17px; letter-spacing: 0; text-transform: none;
 }
 
 .item-catalog-badges {
@@ -1497,22 +1498,21 @@ footer a { color: var(--gold); }
   flex-wrap: wrap;
   gap: 3px 6px;
   max-width: 100%;
-  padding: 3px 7px;
+  padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--paper-2);
   color: var(--ink);
-  font: 650 13px/1.3 var(--font-heading);
+  font: 750 16px/1.3 var(--font-heading);
   overflow-wrap: anywhere;
 }
 .item-catalog-badge dt {
   color: light-dark(#59534a, var(--muted));
-  font-size: 10px;
-  letter-spacing: .035em;
-  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: .01em;
 }
 .item-catalog-badge dd { margin: 0; }
-.item-catalog-badge small { display: block; color: light-dark(#59534a, var(--muted)); font-weight: 500; }
+.item-catalog-badge small { display: block; color: light-dark(#59534a, var(--muted)); font-size: 12px; font-weight: 500; }
 .item-catalog-badge[data-field="Cost"] {
   background: light-dark(#fff1c6, #41351e);
   border-color: light-dark(#cab368, #8e7540);
