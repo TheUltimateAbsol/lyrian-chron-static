@@ -36,7 +36,11 @@
 .viewer-share-output input { font-size: 16px; }
 .viewer-characters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 10px; }
 .character-viewer-page .viewer-character-choice { display: flex; text-align: left; gap: 12px; align-items: center; padding: 12px; border-left: 4px solid #89939e; }
-.viewer-character-choice[aria-pressed="true"] { border-color: #205a66; background: light-dark(#e7f1ef, #203732); box-shadow: inset 0 0 0 1px #205a66; }
+.viewer-character-choice[aria-pressed="true"] {
+  --selected-outline: light-dark(#205a66, #83d8c2);
+  border-color: var(--selected-outline); background: light-dark(#e7f1ef, #24483f);
+  box-shadow: inset 0 0 0 1px var(--selected-outline);
+}
 .viewer-character-choice img { width: 56px; height: 64px; object-fit: contain; flex: 0 0 56px; }
 .viewer-character-label { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
 .viewer-character-choice strong { font-size: 17px; }
