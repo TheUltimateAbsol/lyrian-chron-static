@@ -60,8 +60,7 @@ function saveCharacter(facts,{select=true}={}){
 }
 function classBadges(classes) {
   if (!classes.length) return '<small>No recognized classes</small>';
-  const sortedClasses = [...classes].sort((a, b) => b.level - a.level);
-  return `<span class="viewer-character-classes">${sortedClasses.map(({record, level}) => {
+  return `<span class="viewer-character-classes">${classes.map(({record, level}) => {
     const role = record.role1 || '';
     return `<small class="viewer-class-badge" data-role="${esc(normalizeName(role))}"${role ? ` title="${esc(role)}"` : ''}>${esc(record.name)} · Lv&nbsp;${esc(level)}</small>`;
   }).join('')}</span>`;
@@ -143,7 +142,7 @@ function renderDeck(){
   const version=renderVersion,query=normalizeName(filterText),words=query.split(' ').filter(Boolean);
   const matches=resolved.cards.filter(c=>(!filterSource||c.sources.some(s=>s.kind===filterSource||s.kind+':'+s.id===filterSource))&&words.every(w=>normalizeName(c.record.name+' '+(c.record.body||'')+' '+(c.record.keywords||'')).includes(w)));
   const groups=groupOwnedAbilities(matches,resolved.classes,filterSource),cards=groups.flatMap(g=>g.cards);
-  $('viewer-ability-count').textContent=`${cards.length} of ${resolved.cards.length} owned abilities & breakthroughs · Classes follow sheet order; abilities follow unlock level. Shared grants appear once, with all sources shown.`;
+  $('viewer-ability-count').textContent=`${cards.length} of ${resolved.cards.length} owned abilities & breakthroughs · Classes are ordered highest level first. Abilities follow unlock level. Shared grants appear once, with all sources shown.`;
   const deck=$('viewer-ability-deck'),view=resolveCardView(cardView,smallScreen.matches);deck.dataset.view=view;
   let cardIndex=0;
   deck.innerHTML=groups.map(group=>`<section class="viewer-ability-group"><header class="viewer-ability-group-heading"><h3>${group.classRecord?previewLink(group.classRecord.record):esc(group.label)}</h3>${group.classRecord?`<span>Class level ${group.classRecord.level}</span>`:''}</header><div class="viewer-ability-group-cards">${group.cards.map(c=>{

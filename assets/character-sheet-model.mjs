@@ -168,8 +168,9 @@ export function resolveCharacter(facts,data){
       issues.push(ancestry?`${ancestry.name} is not a ${pool} sub-race. Its traits were excluded; review the race or hybrid breakthrough.`:`Unmatched or missing ${pool} sub-race: “${facts.subrace||'not listed'}”.`);
     }
   }
-  for(const {record:c,level}of classes.values())for(const [unlock,slot]of [[1,'keyAbility'],[2,'ability1'],[4,'ability2'],[6,'ability3'],[8,'ultimateAbility']])if(level>=unlock)addAbility(c[slot],{kind:'class',id:c.classId,name:c.name,url:c.url,level:unlock,ownedLevel:level});
-  return {race,ancestry:race?.primaryRaceId==='demon'?null:ancestry,classes:[...classes.values()],breakthroughs,cards:[...cards.values()],issues:[...new Set(issues)]};
+  const orderedClasses = [...classes.values()].sort((a, b) => b.level - a.level);
+  for(const {record:c,level}of orderedClasses)for(const [unlock,slot]of [[1,'keyAbility'],[2,'ability1'],[4,'ability2'],[6,'ability3'],[8,'ultimateAbility']])if(level>=unlock)addAbility(c[slot],{kind:'class',id:c.classId,name:c.name,url:c.url,level:unlock,ownedLevel:level});
+  return {race,ancestry:race?.primaryRaceId==='demon'?null:ancestry,classes:orderedClasses,breakthroughs,cards:[...cards.values()],issues:[...new Set(issues)]};
 }
 
 export async function fetchCharacterSheet(input,{fetcher=fetch,signal}={}){
